@@ -11,6 +11,17 @@
 const SUPABASE_URL = "https://spjzctkcuccnmpmevdfk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QCCzRhL4Xd8inW7l4Z1alw_iRODSWvE";
 const RESERVA = ["capitulos/01-o-encontro.txt"];
+const PADRAO = {
+  capa_l1: "O Marcado", capa_l2: "pela", capa_l3: "Penitência", capa_nome: "Lourenzzo",
+  rosto_sobre: "A história de", rosto_l1: "O Marcado", rosto_rubro: "pela", rosto_l2: "Penitência",
+  rosto_sub: "Crônica de Lourenzzo, órfão do mar,\ne do homem que o encontrou entre os escombros",
+  rosto_pe: "Ordem da Santa Vigília",
+  epigrafe: "O mar acolhe toda criatura nascida sob os céus. Confiamos à sua guarda aqueles de quem hoje nos despedimos.",
+  epigrafe_autor: "Oração dos sepultamentos",
+  diario_titulo: "Anotações de Lourenzzo", diario_sub: "Desenhos, recortes e lembranças da jornada",
+  fim_titulo: "A história continua…",
+  fim_texto: "Anos depois do incêndio, numa floresta do West Blue, Padre Quinn colocou um chicote nas mãos do menino.",
+};
 
 const VELOCIDADES = [["lenta", 30], ["normal", 14], ["rápida", 5], ["instantânea", 0]];
 function romano(n) {
@@ -26,6 +37,8 @@ const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } 
 const ler = (k, padrao) => { try { const v = localStorage.getItem(k); return v === null ? padrao : JSON.parse(v); } catch { return padrao; } };
 
 let capitulos = [];
+let anotacoes = [];
+let dadosLivro = { ...PADRAO };
 let paginas = [];
 let unica = false, aberto = false, ocupado = false;
 let atual = 0;             // dupla atual (desktop) ou página atual (celular)
@@ -42,7 +55,9 @@ const ORNAMENTO = `<svg class="ornamento" viewBox="0 0 240 18" aria-hidden="true
 const EMBLEMA = `<svg class="emblema" viewBox="-70 -80 140 160" aria-hidden="true"><g fill="currentColor"><path d="M-8 -56 H8 V-22 H34 V-6 H8 V28 H-8 V-6 H-34 V-22 H-8 Z"/><path d="M-54 36 q9-9 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 v6 q-9-9-18 0 t-18 0 t-18 0 t-18 0 t-18 0 t-18 0 Z"/><path d="M-45 52 q9-9 18 0 t18 0 t18 0 t18 0 t18 0 v5 q-9-9-18 0 t-18 0 t-18 0 t-18 0 t-18 0 Z"/></g><circle r="70" fill="none" stroke="currentColor" stroke-width="3"/><circle r="62" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
 
 /* ---------------- Texto ---------------- */
-function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+const D = k => dadosLivro[k] ?? PADRAO[k] ?? "";
+const quebras = t => esc(t).replace(/\n/g, "<br>");
 
 function paragrafosDe(texto) {
   return String(texto || "").replace(/\r/g, "").split(/\n+/).map(p => p.replace(/\s+/g, " ").trim()).filter(Boolean);
@@ -52,7 +67,7 @@ function montar(lista) {
   capitulos = lista.map((c, i) => {
     const pars = paragrafosDe(c.texto).map((texto, pi) => ({
       texto, chave: `${c.id}:${pi}`, pi,
-      tokens: texto.match(/\S+/g) || [],
+      tokens: window.Diario ? Diario.palavras(texto) : (texto.match(/\S+/g) || []).map(t => ({ t })),
       fala: /^[—–-]/.test(texto), inicio: pi === 0 && /^\p{L}/u.test(texto), verso: pi + 1,
     }));
     return { id: String(c.id), numero: romano(i + 1), titulo: c.titulo || "Sem título", pars };
@@ -61,9 +76,28 @@ function montar(lista) {
 
 async function doBanco() {
   if (!banco) throw new Error("sem banco");
-  const { data, error } = await banco.from("capitulos").select("id, ordem, titulo, texto").order("ordem");
-  if (error) throw error;
-  return data;
+  const [c, a, l] = await Promise.all([
+    banco.from("capitulos").select("id, ordem, titulo, texto").order("ordem"),
+    banco.from("anotacoes").select("id, ordem, titulo, tipo, subtitulo, texto, imagens").order("ordem"),
+    banco.from("livro").select("dados").maybeSingle(),
+  ]);
+  if (c.error) throw c.error;
+  anotacoes = a.error ? [] : a.data.map(x => ({ ...x, itens: x.imagens || [] }));
+  dadosLivro = { ...PADRAO, ...((!l.error && l.data?.dados) || {}) };
+  aplicarCapa();
+  return c.data;
+}
+
+function aplicarCapa() {
+  const t = document.querySelector(".capa-titulo");
+  if (!t) return;
+  t.querySelector(".t1").textContent = D("capa_l1");
+  t.querySelector(".t2").textContent = D("capa_l2");
+  t.querySelector(".t3").textContent = D("capa_l3");
+  t.querySelector(".t2").hidden = !D("capa_l2");
+  document.querySelector(".capa-nome").textContent = D("capa_nome");
+  const nome = document.querySelector(".ex-l2"); if (nome) nome.textContent = D("capa_nome");
+  document.title = [D("capa_l1"), D("capa_l2"), D("capa_l3")].filter(Boolean).join(" ") + " · " + D("capa_nome");
 }
 
 async function daReserva() {
@@ -87,7 +121,9 @@ async function carregarCapitulos() {
   catch { montar(await daReserva()); return false; }
 }
 
-function htmlTokens(tokens) { return esc(tokens.join(" ")); }
+function htmlTokens(tokens) {
+  return window.Diario ? Diario.htmlPalavras(tokens) : esc(tokens.map(t => t.t).join(" "));
+}
 
 function htmlPar(par, de, ate) {
   const cls = [];
@@ -98,9 +134,9 @@ function htmlPar(par, de, ate) {
   let toks = par.tokens.slice(de, ate);
   if (de === 0) {
     if (par.inicio) {
-      const [primeira, ...resto] = [...toks[0]];
+      const [primeira, ...resto] = [...toks[0].t];
       h += `<span class="capitular" aria-hidden="true">${esc(primeira)}</span><span class="sr-only">${esc(primeira)}</span>`;
-      toks = [resto.join(""), ...toks.slice(1)];
+      toks = [{ ...toks[0], t: resto.join("") }, ...toks.slice(1)];
     } else h += `<span class="vers">${par.verso}</span>`;
   }
   return h + htmlTokens(toks) + "</p>";
@@ -112,25 +148,28 @@ function casca(conteudo, { cabeca = "", numero = "", classe = "" } = {}) {
 }
 
 function paginaFixa(ancora, render) { return { ancora, render }; }
+const cabecaLivro = () => [D("capa_l1"), D("capa_l2"), D("capa_l3")].filter(Boolean).join(" ");
 
 function rosto() {
   return casca(`<div class="centro">
-    <p class="sobre">A história de</p>
-    <h2>O Marcado<br><span class="rubro">pela</span> Penitência</h2>
-    <p class="sub">Crônica de Lourenzzo, órfão do mar,<br>e do homem que o encontrou entre os escombros</p>
+    <p class="sobre">${esc(D("rosto_sobre"))}</p>
+    <h2>${esc(D("rosto_l1"))}${D("rosto_rubro") ? `<br><span class="rubro">${esc(D("rosto_rubro"))}</span>` : "<br>"} ${esc(D("rosto_l2"))}</h2>
+    <p class="sub">${quebras(D("rosto_sub"))}</p>
     ${EMBLEMA}
-    <p class="pe">Ordem da Santa Vigília</p>
+    <p class="pe">${esc(D("rosto_pe"))}</p>
   </div>`, { classe: "rosto" });
 }
 function epigrafe() {
-  return casca(`<div class="centro"><blockquote>O mar acolhe toda criatura nascida sob os céus. Confiamos à sua guarda aqueles de quem hoje nos despedimos.</blockquote><cite>Oração dos sepultamentos</cite>${ORNAMENTO}</div>`, { classe: "epigrafe" });
+  return casca(`<div class="centro"><blockquote>${quebras(D("epigrafe"))}</blockquote><cite>${esc(D("epigrafe_autor"))}</cite>${ORNAMENTO}</div>`, { classe: "epigrafe" });
 }
 function sumario() {
   const itens = capitulos.map(c => {
     const pag = paginas.findIndex(p => p.ancora === `c${c.id}-abertura`);
     return `<li><button type="button" data-ir="${pag}"><span class="rom">${c.numero}</span><span>${esc(c.titulo)}</span><span class="pont"></span><span>${pag + 1}</span></button></li>`;
   }).join("");
+  const diario = paginas.findIndex(p => p.ancora === "diario");
   return casca(`<h2>Sumário</h2>${ORNAMENTO}<ol>${itens}
+    <li class="diario-item"><button type="button" data-ir="${diario}"><span class="rom">✎</span><span>${esc(D("diario_titulo"))}</span><span class="pont"></span><span>${diario + 1}</span></button></li>
     <li class="jogo-item"><a href="jogo.html"><span class="rom">▸</span><span>Prólogo jogável: o treino na floresta</span><span class="pont"></span><span>↗</span></a></li>
   </ol>`, { classe: "sumario" });
 }
@@ -140,8 +179,8 @@ function branca() {
 function fim() {
   return casca(`<div class="centro">
     ${ORNAMENTO}
-    <p class="continua">A história continua…</p>
-    <p class="conv">Anos depois do incêndio, numa floresta do West Blue, Padre Quinn colocou um chicote nas mãos do menino.</p>
+    <p class="continua">${esc(D("fim_titulo"))}</p>
+    <p class="conv">${quebras(D("fim_texto"))}</p>
     <div class="botoes">
       <a class="botao-livro" href="jogo.html">Jogar o prólogo</a>
       <button class="botao-livro sec" type="button" data-ir="0">Voltar ao início</button>
@@ -170,7 +209,7 @@ function paginar() {
     const total = cap.pars.length;
     if (!total) {
       const titulo = cap.titulo;
-      lista.push({ ancora: `c${cap.id}-abertura`, cap: cap.id, par: 0, render: (num, lado) => casca(`<div class="texto"><div class="abertura"><div class="num">Capítulo ${cap.numero}</div><h2>${esc(cap.titulo)}</h2>${ORNAMENTO}</div><p class="vazio">Estas páginas ainda estão em branco…</p></div>`, { cabeca: lado === "esq" ? "O Marcado pela Penitência" : titulo, numero: num }) });
+      lista.push({ ancora: `c${cap.id}-abertura`, cap: cap.id, par: 0, render: (num, lado) => casca(`<div class="texto"><div class="abertura"><div class="num">Capítulo ${cap.numero}</div><h2>${esc(cap.titulo)}</h2>${ORNAMENTO}</div><p class="vazio">Estas páginas ainda estão em branco…</p></div>`, { cabeca: lado === "esq" ? esc(cabecaLivro()) : esc(titulo), numero: num }) });
       continue;
     }
     while (par < total) {
@@ -201,14 +240,59 @@ function paginar() {
       }
       const corpo = html;
       const titulo = cap.titulo;
-      lista.push({ ancora, cap: cap.id, par: inicioPar, render: (num, lado) => casca(`<div class="texto">${corpo}</div>`, { cabeca: lado === "esq" ? "O Marcado pela Penitência" : titulo, numero: num }) });
+      lista.push({ ancora, cap: cap.id, par: inicioPar, render: (num, lado) => casca(`<div class="texto">${corpo}</div>`, { cabeca: lado === "esq" ? esc(cabecaLivro()) : esc(titulo), numero: num }) });
       primeira = false;
     }
   }
 
+  paginarDiario(lista, sonda, cabe);
   lista.push(paginaFixa("fim", fim));
   $("medidor").innerHTML = "";
   paginas = lista;
+}
+
+const ORDEM_TIPOS = ["tripulacao", "sessao", "jornada", "pessoa", "lugar", "outro"];
+function paginarDiario(lista, sonda, cabe) {
+  if (lista.length % 2 === 1) lista.push(paginaFixa("diario-branca", branca));
+  lista.push(paginaFixa("diario", () => casca(`<div class="centro diario-abre">
+      <p class="sobre">Caderno de bordo</p>
+      <h2>${esc(D("diario_titulo"))}</h2>
+      <p class="sub">${quebras(D("diario_sub"))}</p>
+      ${ORNAMENTO}
+      ${anotacoes.length ? "" : `<p class="vazio-diario">Ainda não há nada escrito aqui.</p>`}
+    </div>`, { classe: "rosto diario-rosto" })));
+  if (!anotacoes.length || !window.Diario) return;
+
+  // índice das anotações (agrupado por tipo)
+  const grupos = ORDEM_TIPOS.map(t => [t, anotacoes.filter(a => (a.tipo || "jornada") === t)]).filter(([, l]) => l.length);
+  const linhasIndice = grupos.flatMap(([t, l]) => [{ grupo: t }, ...l.map(a => ({ a }))]);
+  const htmlIndice = (de, ate) => `${de === 0 ? `<h2>Índice</h2>` : ""}<ol class="indice">${linhasIndice.slice(de, ate).map(x => x.grupo
+    ? `<li class="grupo">${esc(Diario.TIPOS[x.grupo])}</li>`
+    : (() => { const k = paginas.findIndex(p => p.ancora === `a${x.a.id}-0`); return `<li><button type="button" data-ir="${k}"><span>${esc(x.a.titulo || "Sem título")}</span>${x.a.subtitulo ? `<small>${esc(x.a.subtitulo)}</small>` : ""}<span class="pont"></span><span>${k + 1}</span></button></li>`; })()).join("")}</ol>`;
+  let ini = 0, k = 0;
+  while (ini < linhasIndice.length) {
+    let fimI = ini + 1;
+    for (let t = linhasIndice.length; t > ini; t--) {
+      sonda.innerHTML = casca(`<div class="texto">${htmlIndice(ini, t).replace(/data-ir="-1"/g, "")}</div>`, { cabeca: "x", numero: "0" });
+      if (cabe(sonda.querySelector(".texto"))) { fimI = t; break; }
+    }
+    const a0 = ini, b0 = fimI;
+    lista.push({ ancora: `indice-${k++}`, render: (num, lado) => casca(`<div class="texto">${htmlIndice(a0, b0)}</div>`, { cabeca: lado === "esq" ? esc(D("diario_titulo")) : "Índice", numero: num, classe: "sumario indice-pag" }) });
+    ini = fimI;
+  }
+
+  // área útil da página para a letra à mão
+  sonda.innerHTML = casca(`<div class="texto"></div>`, { cabeca: "x", numero: "0" });
+  const caixa = sonda.querySelector(".texto");
+  const W = caixa.clientWidth, H = caixa.clientHeight;
+  const fs = parseFloat(getComputedStyle(raiz).getPropertyValue("--fs")) || 17;
+  for (const a of anotacoes) {
+    const pags = Diario.diagramar(a, W, H, fs);
+    pags.forEach((pg, n) => {
+      const html = Diario.htmlPagina(pg, W, H);
+      lista.push({ ancora: `a${a.id}-${n}`, anot: a.id, render: (num, lado) => casca(`<div class="texto diario">${html}</div>`, { cabeca: lado === "esq" ? esc(D("diario_titulo")) : esc(a.titulo || "Sem título"), numero: num, classe: "pag-diario" }) });
+    });
+  }
 }
 
 function htmlPagina(i, lado) {
@@ -464,6 +548,8 @@ async function recarregarAoVivo() {
   const antes = new Map();
   capitulos.forEach(c => c.pars.forEach(p => antes.set(p.chave, p.texto)));
   const titulosAntes = new Map(capitulos.map(c => [c.id, c.titulo]));
+  const anotAntes = new Map(anotacoes.map(a => [a.id, JSON.stringify(a)]));
+  const livroAntes = JSON.stringify(dadosLivro);
   let lista;
   try { lista = await doBanco(); } catch { return; }
   const pos = posicaoVisivel();
@@ -480,6 +566,10 @@ async function recarregarAoVivo() {
       }
     }
   }
+  let anotMudou = null;
+  for (const a of anotacoes) if (anotAntes.get(a.id) !== JSON.stringify(a)) { anotMudou = a; break; }
+  if (!primeiro && anotMudou) primeiro = { ancora: `a${anotMudou.id}-0` };
+  if (!primeiro && livroAntes !== JSON.stringify(dadosLivro)) primeiro = { ancora: "rosto" };
   paginar();
   if (acompanhar && primeiro) irParaIndiceSemAnimar(indiceDe(primeiro));
   else irParaIndiceSemAnimar(indiceDe(pos));
@@ -492,7 +582,8 @@ async function recarregarAoVivo() {
       const alvo = indiceDe(primeiro);
       const visiveis = unica ? [atual] : [esqDe(atual), dirDe(atual)];
       const cap = capitulos.find(c => c.id === primeiro.cap);
-      if (!visiveis.includes(alvo)) avisar(`A lore foi atualizada · Capítulo ${cap?.numero ?? ""}`, alvo);
+      const onde = cap ? `Capítulo ${cap.numero}` : anotMudou && primeiro.ancora?.startsWith("a") ? `Anotação: ${anotMudou.titulo || "sem título"}` : "Abertura do livro";
+      if (!visiveis.includes(alvo)) avisar(`A lore foi atualizada · ${onde}`, alvo);
     }
   }
 }
@@ -502,12 +593,42 @@ function ligarAoVivo() {
   banco = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
   banco.channel("lore")
     .on("postgres_changes", { event: "*", schema: "public", table: "capitulos" }, aoMudar)
+    .on("postgres_changes", { event: "*", schema: "public", table: "anotacoes" }, aoMudar)
+    .on("postgres_changes", { event: "*", schema: "public", table: "livro" }, aoMudar)
     .subscribe(estado => {
       aoVivo = estado === "SUBSCRIBED";
       $("ao-vivo").hidden = !aoVivo;
       if (aoVivo && livro.dataset.pronto) aoMudar(); // ao reconectar, busca o que mudou
     });
 }
+
+/* ---------------- Cartão das palavras marcadas ---------------- */
+function acharAnotacao(nome) {
+  const n = String(nome || "").trim().toLowerCase();
+  return anotacoes.find(a => (a.titulo || "").trim().toLowerCase() === n) || null;
+}
+function abrirCartao(span) {
+  const nome = span.dataset.anotacao;
+  const a = acharAnotacao(nome);
+  const img = a && (a.itens || []).map(x => Diario.normalizar(x)).find(x => x.url);
+  $("cartao-img").hidden = !img;
+  if (img) $("cartao-img").src = img.url;
+  $("cartao-tipo").textContent = a ? (Diario.TIPOS[a.tipo] || "Anotação") + (a.subtitulo ? " · " + a.subtitulo : "") : "Anotação";
+  $("cartao-titulo").textContent = a ? a.titulo || "Sem título" : nome;
+  const limpo = a ? String(a.texto || "").replace(/\[\[([^\]|]+)(\|[^\]]*)?\]\]/g, "$1").replace(/~~|__|\*\*|^#\s*/gm, "").replace(/\s+/g, " ").trim() : "";
+  $("cartao-texto").textContent = a ? (limpo.length > 220 ? limpo.slice(0, 220).replace(/\s+\S*$/, "") + "…" : limpo || "Ainda sem texto.") : "Lourenzzo ainda não escreveu sobre isso.";
+  $("cartao-ir").hidden = !a;
+  $("cartao").dataset.alvo = a ? paginas.findIndex(p => p.ancora === `a${a.id}-0`) : -1;
+  const caixa = $("cartao");
+  caixa.hidden = false;
+  const r = span.getBoundingClientRect(), w = caixa.offsetWidth, h = caixa.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.bottom + 10;
+  if (y + h > innerHeight - 8) y = r.top - h - 10;
+  caixa.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px";
+  caixa.style.top = Math.max(8, y) + "px";
+  (a ? $("cartao-ir") : $("cartao-x")).focus({ preventScroll: true });
+}
+function fecharCartao() { $("cartao").hidden = true; }
 
 /* ---------------- Som ---------------- */
 let audio;
@@ -550,11 +671,21 @@ function ligarEventos() {
   $("b-acompanhar").addEventListener("click", () => { acompanhar = !acompanhar; guardar("lourenzzo-acompanhar", acompanhar); rotularBotoes(); });
   $("aviso-ir").addEventListener("click", () => { $("aviso").hidden = true; irParaPagina(Number($("aviso").dataset.alvo)); });
   $("aviso-x").addEventListener("click", () => ($("aviso").hidden = true));
+  $("cartao-x").addEventListener("click", fecharCartao);
+  $("cartao-ir").addEventListener("click", () => { const k = Number($("cartao").dataset.alvo); fecharCartao(); irParaPagina(k); });
+  document.addEventListener("click", e => { if (!$("cartao").hidden && !e.target.closest("#cartao, .kw")) fecharCartao(); }, true);
+  for (const lado of ["p-esq", "p-dir"]) $(lado).addEventListener("keydown", e => {
+    const kw = e.target.closest(".kw[data-anotacao]");
+    if (kw && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); abrirCartao(kw); }
+  });
   $("b-tinta").addEventListener("click", () => { vel = (vel + 1) % VELOCIDADES.length; guardar("lourenzzo-tinta", vel); rotularBotoes(); });
   $("b-som").addEventListener("click", () => { som = !som; guardar("lourenzzo-som", som); if (som) iniciarAudio(); rotularBotoes(); });
 
   for (const lado of ["p-esq", "p-dir"]) {
     $(lado).addEventListener("click", e => {
+      const kw = e.target.closest(".kw[data-anotacao]");
+      if (kw) { e.stopPropagation(); completarTudo(); abrirCartao(kw); return; }
+      if (!$("cartao").hidden) { fecharCartao(); return; }
       const ir = e.target.closest("[data-ir]");
       if (ir) { irParaPagina(Number(ir.dataset.ir)); return; }
       if (e.target.closest("a,button")) return;
@@ -568,7 +699,8 @@ function ligarEventos() {
 
   addEventListener("keydown", e => {
     if (!aberto) { if ((e.key === "Enter" || e.key === " ") && document.activeElement === $("capa")) return; if (e.key === "ArrowRight") abrir(); return; }
-    if (e.key === "Escape") { $("aviso").hidden = true; completarTudo(); return; }
+    if (e.target.closest?.(".kw") && (e.key === "Enter" || e.key === " ")) return;
+    if (e.key === "Escape") { $("aviso").hidden = true; fecharCartao(); completarTudo(); return; }
     if (e.target.matches?.("button, a") && (e.key === " " || e.key === "Enter")) return;
     if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); reveladoAtivo.length ? completarTudo() : proxima(); }
     if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); anterior(); }
@@ -610,6 +742,7 @@ async function iniciar() {
     await Promise.all(["400 18px 'EB Garamond'", "400 18px UnifrakturMaguntia", "600 12px Cinzel", "italic 18px 'IM Fell English'"].map(f => document.fonts.load(f)));
   } catch {}
   ligarAoVivo();
+  await Promise.all([window.Diario?.carregarFonte(), document.fonts.load("400 18px Caveat")].filter(Boolean)).catch(() => {});
   await carregarCapitulos();
   paginar();
   desenhar();

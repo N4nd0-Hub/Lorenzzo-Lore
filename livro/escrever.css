@@ -56,15 +56,15 @@ button.principal {
 .corpo { min-height: 0; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; padding: 18px; }
 .lateral { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
 .rotulo { margin: 0; font: 600 10.5px "Cinzel", serif; letter-spacing: .2em; text-transform: uppercase; color: var(--ouro); }
-#lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-#lista button {
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lista button {
   width: 100%; display: flex; gap: 10px; align-items: baseline; text-align: left; padding: 9px 10px; border-radius: 2px;
   background: #1a0f0b99; border: 1px solid #4a3324; color: #efe2c8; font-size: 17px;
 }
-#lista button.ativo { background: #e9dcbf; color: var(--tinta); border-color: #c9a14f; }
-#lista .rom { font: 600 11px "Cinzel", serif; color: var(--ouro); min-width: 2.2em; }
-#lista button.ativo .rom { color: var(--rubrica); }
-#lista .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lista button.ativo { background: #e9dcbf; color: var(--tinta); border-color: #c9a14f; }
+.lista .rom { font: 600 11px "Cinzel", serif; color: var(--ouro); min-width: 2.2em; }
+.lista button.ativo .rom { color: var(--rubrica); }
+.lista .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acoes { display: flex; flex-wrap: wrap; gap: 6px; }
 .acoes .perigo { color: #ff9c8a !important; border-color: #7a2b22 !important; }
 .extras { border-top: 1px solid #4a3324; padding-top: 10px; color: #cdb48a; }
@@ -86,20 +86,79 @@ button.principal {
 .ferramentas button { background: #f3e8cf !important; color: #6e1510 !important; border-color: #8a6a3a !important; }
 .dica { font: italic 15px "IM Fell English", serif; color: #6d4a33; }
 .contagem { margin-left: auto; font: 600 10px "Cinzel", serif; letter-spacing: .12em; color: #6d4a33; text-transform: uppercase; }
-textarea {
+#texto {
   flex: 1; min-height: 300px; width: 100%; resize: none; border: 0; background: transparent; padding: 14px 2px;
   font: 19px/1.7 "EB Garamond", Georgia, serif; color: var(--tinta);
 }
-textarea:focus-visible { outline: none; }
-textarea::placeholder { color: #6d4a3366; font-style: italic; }
+#texto:focus-visible { outline: none; }
+#texto::placeholder { color: #6d4a3366; font-style: italic; }
 
+/* abas */
+.abas { display: flex; gap: 4px; margin-right: auto; }
+.abas button {
+  border: 1px solid #4a3324; background: transparent; color: #cdb48a; padding: 7px 12px; border-radius: 2px;
+  font: 600 10.5px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase;
+}
+.abas button[aria-selected="true"] { background: #e9dcbf; color: var(--tinta); border-color: #c9a14f; }
+.marca { margin-right: 6px !important; }
+.ligar select { border: 1px solid #8a6a3a; background: #f3e8cf; color: #6e1510; padding: 5px 6px; border-radius: 2px; font: 15px "EB Garamond", serif; max-width: 240px; }
+
+/* aba anotações */
+.corpo-diario { grid-template-columns: 220px minmax(0, 1fr) 320px; }
+.mesa-diario { min-height: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.d-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.d-barra button, .d-paginas button, .d-item button:not(.perigo), .d-linha button {
+  border: 1px solid #6b4a2b; background: #1a0f0bcc; color: #e8d3a8; padding: 7px 10px; border-radius: 2px;
+  font: 600 10px "Cinzel", serif; letter-spacing: .1em; text-transform: uppercase;
+}
+.d-barra button:hover { border-color: var(--ouro); color: #fff1cf; }
+.d-palco { flex: 1; min-height: 0; overflow: auto; display: grid; justify-items: center; align-items: start; padding: 12px; background: #00000033; border: 1px solid #2c1d14; }
+.d-papel {
+  position: relative; padding: 0; box-sizing: content-box; outline: 26px solid transparent;
+  background: radial-gradient(ellipse 120% 90% at 50% 50%, #0000 62%, #6d4a2233 100%), url("pergaminho.jpg") center / cover, #e9dcbf;
+  box-shadow: 0 0 0 26px #e6d6b2, 0 0 0 27px #8a6a3a, 0 20px 50px #000a; margin: 30px;
+}
+.d-paginas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: #cdb48a; font: 600 10.5px "Cinzel", serif; letter-spacing: .12em; text-transform: uppercase; }
+.d-paginas .dica { text-transform: none; letter-spacing: 0; color: #a99272; font: italic 15px "IM Fell English", serif; }
+.d-lado { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.d-campos, .d-item { display: grid; gap: 10px; padding: 14px; color: var(--tinta);
+  background: radial-gradient(ellipse 120% 90% at 50% 50%, #0000 62%, #6d4a2233 100%), url("pergaminho.jpg") center / cover, #e9dcbf; border: 1px solid #8a6a3a; }
+.d-item { border-color: #8e1f17; box-shadow: inset 0 0 0 2px #8e1f1733; }
+.d-item .rotulo { color: var(--rubrica); }
+.d-campos label, .d-item label, .capa-form label { display: grid; gap: 4px; font: 600 10px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; color: #6d4a33; }
+.d-campos input, .d-campos select, .d-item input:not([type=range]), .d-item select, .d-item textarea, .capa-form input, .capa-form textarea {
+  font: 17px "EB Garamond", serif; color: var(--tinta); background: #f6eedb; border: 1px solid #8a6a3a; border-radius: 2px; padding: 6px 8px; text-transform: none; letter-spacing: 0;
+}
+.d-item textarea { font: 20px/1.1 "Caveat", cursive; resize: vertical; height: 84px; min-height: 60px; }
+.d-lado > section { flex: none; }
+.d-linha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
+#d-texto { min-height: 260px; resize: vertical; padding: 10px; font: 22px/1.25 "Caveat", cursive; color: #2c2536; background: #f6eedb; border: 1px solid #8a6a3a; }
+.d-item .perigo { border: 1px solid #7a2b22; background: #f6eedb; color: #8e1f17; padding: 7px; font: 600 10px "Cinzel", serif; letter-spacing: .12em; text-transform: uppercase; }
+.ajuda { font-size: 15px; color: #4b3021; }
+.ajuda summary { cursor: pointer; font: 600 10px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; color: #6d4a33; }
+.ajuda ul { margin: 6px 0 0; padding-left: 18px; }
+.ajuda code { background: #f6eedb; border: 1px solid #8a6a3a55; padding: 0 3px; font-size: 13px; }
+
+/* aba capa */
+.corpo-capa { grid-template-columns: minmax(0, 760px); justify-content: center; overflow: auto; }
+.capa-form { display: grid; gap: 14px; height: max-content; min-height: 0; margin-bottom: 30px; }
+.capa-form textarea { resize: vertical; }
+.capa-form fieldset { border: 1px solid #8a6a3a77; padding: 12px 14px; display: grid; gap: 10px; }
+.capa-form legend { font: 400 26px "UnifrakturMaguntia", serif; color: var(--rubrica); padding: 0 6px; }
+
+@media (max-width: 1100px) {
+  .corpo-diario { grid-template-columns: 1fr; }
+  .corpo-diario .lateral .lista { grid-auto-flow: column; grid-auto-columns: minmax(160px, 1fr); overflow-x: auto; }
+  .mesa { height: auto; min-height: 100%; }
+  .d-palco { overflow: visible; }
+}
 @media (max-width: 760px) {
   .mesa { height: auto; min-height: 100%; }
   .topo { flex-wrap: wrap; gap: 8px; }
   .marca { font-size: 18px; width: 100%; order: -1; }
   .estado { width: 100%; order: 5; font-size: 15px; }
   .corpo { grid-template-columns: 1fr; padding: 10px; }
-  #lista { grid-auto-flow: column; grid-auto-columns: minmax(160px, 1fr); overflow-x: auto; }
+  .lista { grid-auto-flow: column; grid-auto-columns: minmax(160px, 1fr); overflow-x: auto; }
   .folha { padding: 16px 14px; }
-  textarea { min-height: 60vh; font-size: 18px; }
+  #texto { min-height: 60vh; font-size: 18px; }
 }

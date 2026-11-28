@@ -347,3 +347,28 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
 .aviso button { background: none; border: 0; padding: 4px 6px; color: #7a1b14; }
 #aviso-ir { font: 600 10.5px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; border: 1px solid #7a1b14; }
 #aviso-x { font-size: 20px; line-height: 1; }
+
+/* ---------- Diário no livro ---------- */
+.texto.diario { position: relative; overflow: visible; text-align: left; }
+.diario-rosto h2 { font-size: calc(var(--fs) * 2.3); }
+.vazio-diario { font: italic calc(var(--fs) * 1.05) "IM Fell English", serif; color: #6d4a33; margin-top: 1.4em; }
+.sumario .diario-item { margin-top: .3em; }
+.indice { list-style: none; margin: 1em 0 0; padding: 0; display: grid; gap: .5em; }
+.indice .grupo { margin-top: .6em; font: 600 calc(var(--fs) * .66) "Cinzel", serif; letter-spacing: .2em; text-transform: uppercase; color: var(--rubrica); }
+.indice button { width: 100%; display: flex; align-items: baseline; gap: .5em; background: none; border: 0; padding: 1px 0; text-align: left; color: var(--tinta); font: calc(var(--fs) * 1.15) "Caveat", cursive; }
+.indice button small { font: italic calc(var(--fs) * .8) "EB Garamond", serif; color: #6d4a33; white-space: nowrap; }
+.indice button:hover { color: var(--rubrica); }
+.texto .kw { color: #7a1b14; background: linear-gradient(transparent 62%, #b8873a2e 62%); cursor: pointer; }
+.texto .kw::after { content: "✠"; font-size: .55em; vertical-align: .7em; margin-left: .1em; color: #a3201b; }
+.cartao {
+  position: fixed; z-index: 40; width: min(320px, calc(100vw - 24px)); padding: 16px 18px 14px;
+  background: url("pergaminho.jpg") 30% 40% / 600px, #efe2c3; color: #2b1a12;
+  border: 1px solid #8a6a3a; box-shadow: 0 14px 34px #000000b3, inset 0 0 26px #6d4a2240; transform: rotate(-.8deg); animation: nota .28s ease-out;
+}
+@keyframes nota { from { opacity: 0; transform: rotate(-3deg) translateY(8px) scale(.96); } }
+.cartao-img { display: block; width: calc(100% + 36px); margin: -16px -18px 10px; height: 160px; object-fit: cover; object-position: 50% 22%; background: #1b1411; border-bottom: 1px solid #8a6a3a; }
+.cartao-tipo { margin: 0; font: 600 10px "Cinzel", serif; letter-spacing: .2em; color: #8e1f17; text-transform: uppercase; }
+.cartao h2 { margin: 4px 0 6px; font: 700 30px/1 "Caveat", cursive; color: #3b1712; }
+.cartao #cartao-texto { margin: 0 0 10px; font: 20px/1.15 "Caveat", cursive; color: #2c2536; }
+.cartao-x { position: absolute; top: 4px; right: 8px; background: none; border: 0; font-size: 24px; color: #6d4a33; padding: 2px 6px; z-index: 2; }
+.cartao-ir { border: 1px solid #7a1b14; background: linear-gradient(#9b241c, #6e1510); color: #f6e7c4; padding: 6px 12px; font: 600 10.5px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; }

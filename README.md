@@ -6,14 +6,16 @@ A lore de Lourenzzo em forma de livro: capa de couro, páginas de pergaminho e u
 - `jogo.html`: o prólogo jogável
 -## Como escrever a lore
 
-Abra `escrever.html` (ou o botão "Escrever" no livro) e entre com a senha de escritor. Cada linha vira um parágrafo, e as falas começam com —. O texto é salvo sozinho e aparece na hora para quem estiver com o livro aberto. Ali também dá para criar, reordenar e apagar capítulos, baixar uma cópia em .txt e trocar a senha.
+Abra `escrever.html` (ou o botão "Escrever" no livro) e entre com a senha de escritor. Tudo é salvo sozinho e aparece na hora para quem estiver com o livro aberto. A escrivaninha tem três abas:
 
-Os capítulos ficam no Supabase (projeto `lourenzzo-lore`). Se o banco estiver fora do ar, o livro mostra a cópia guardada em `capitulos/`.
+- **Capítulos**: cada linha vira um parágrafo, e as falas começam com —. Para ligar palavras a uma anotação, selecione o trecho e escolha a anotação em "Ligar a uma anotação". No texto isso aparece como `[[trecho|Nome da anotação]]`.
+- **Anotações**: o diário de Lourenzzo, que fica depois dos capítulos. Solte fotos, desenhos, recortes (PNG sem fundo), bilhetes e carimbos na página e arraste para onde quiser. A letra à mão contorna cada item. No texto: `# subtítulo`, `__sublinhado__`, `~~riscado~~`, `**forte**`.
+- **Capa e abertura**: textos da capa, da folha de rosto, da oração, da seção de anotações e da última página.
 
-creva as notas na voz do Lourenzzo, em primeira pessoa.
+Os dados ficam no Supabase (projeto `lourenzzo-lore`): tabelas `capitulos`, `anotacoes` e `livro`, imagens no bucket `anotacoes`, enviadas pela função `enviar-imagem`, que confere a senha. Se o banco estiver fora do ar, o livro mostra a cópia guardada em `capitulos/`.
 
 ## Créditos
 
 - Arte do Padre Quinn (`arte/`): fanart usada com permissão do artista.
 - Biblioteca supabase-js (MIT) em `livro/supabase.js`.
-- Fontes EB Garamond, Cinzel, IM Fell English e UnifrakturMaguntia, sob a SIL Open Font License.
+- Fontes EB Garamond, Cinzel, IM Fell English, UnifrakturMaguntia e Caveat, sob a SIL Open Font License.

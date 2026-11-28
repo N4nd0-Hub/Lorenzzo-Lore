@@ -1,0 +1,80 @@
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 400; font-display: swap; src: url("fontes/caveat-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-style: normal; font-weight: 700; font-display: swap; src: url("fontes/caveat-latin-700-normal.woff2") format("woff2"); }
+
+/* ---------- Página do diário ---------- */
+.diario-pag { position: relative; --tinta-mao: #2c2536; }
+.diario-txt { position: absolute; inset: 0; pointer-events: none; }
+.diario-txt .kw { pointer-events: auto; }
+.dl {
+  position: absolute; white-space: nowrap; line-height: 1.18; color: var(--tinta-mao);
+  font-family: "Caveat", "Segoe Print", cursive; font-weight: 400; letter-spacing: .005em;
+}
+.dl-titulo { font-weight: 700; color: #3b1712; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: #8e1f1799; }
+.dl-titulo2 { font-weight: 700; color: #3b1712; }
+.dl-sub { color: #6b3d2c; }
+.dl .risco { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--tinta-mao); opacity: .75; }
+.dl .sub { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.dl .neg { font-weight: 700; }
+.dl .kw { color: #8e1f17; border-bottom: 1.5px dashed #8e1f1799; cursor: pointer; }
+.dl .kw::after { content: "✠"; font-size: .5em; vertical-align: .8em; margin-left: .1em; }
+
+/* ---------- Itens soltos ---------- */
+.di { position: absolute; transform-origin: 50% 50%; user-select: none; }
+.di img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.di .moldura { display: block; width: 100%; overflow: hidden; }
+.di .leg {
+  display: block; text-align: center; font: 400 calc(var(--w) * .085) / 1.05 "Caveat", cursive; color: var(--tinta-mao);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 3px;
+}
+.di .sem-img { display: grid; place-items: center; height: 100%; font: italic 13px "IM Fell English", serif; color: #6d4a33; background: #0000000d; }
+.fita {
+  position: absolute; z-index: 2; left: 50%; top: calc(var(--w) * -.05); width: calc(var(--w) * .36); height: calc(var(--w) * .1);
+  transform: translateX(-50%) rotate(-3deg); background: #efe3bdcc; box-shadow: 0 1px 2px #0002;
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%);
+}
+
+.di-foto { background: #f6f1e4; padding: calc(var(--w) * .04) calc(var(--w) * .04) 0; box-shadow: 0 3px 10px #0004, 0 1px 2px #0003; }
+.di-foto .moldura { filter: sepia(.25) saturate(.9) contrast(1.02); }
+
+.di-desenho .moldura { mix-blend-mode: multiply; }
+.di-desenho img { object-fit: contain; filter: grayscale(.7) sepia(.45) contrast(1.15) brightness(1.04); }
+.di-desenho.di-oval .moldura { -webkit-mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, #0000 72%); mask: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, #0000 72%); }
+
+.di-recorte img { object-fit: contain; filter: drop-shadow(1px 2px 2px #0006); }
+
+.di-bilhete {
+  padding: calc(var(--w) * .1) calc(var(--w) * .08) calc(var(--w) * .06); box-shadow: 0 3px 8px #0004;
+  background: repeating-linear-gradient(transparent 0 calc(var(--w) * .095), #6d4a2226 calc(var(--w) * .095) calc(var(--w) * .1)), #f3e39b;
+  clip-path: polygon(0 2%, 30% 0, 62% 2%, 100% 0, 99% 40%, 100% 98%, 70% 100%, 35% 98%, 2% 100%, 0 60%);
+}
+.di-bilhete.cor-branco { background-color: #f4efe2; }
+.di-bilhete.cor-rosa { background-color: #f1c9c0; }
+.di-bilhete.cor-azul { background-color: #c9dbe0; }
+.di-bilhete .fita { top: calc(var(--w) * -.02); }
+.di-bilhete .txt {
+  display: block; height: 100%; overflow: hidden; font: 400 calc(var(--w) * .1) / 1.02 "Caveat", cursive; color: var(--tinta-mao);
+  white-space: pre-wrap; word-break: break-word;
+}
+
+.di-carimbo {
+  display: grid; place-items: center; mix-blend-mode: multiply; opacity: .82; color: #9b1d16;
+  border: calc(var(--w) * .025) solid currentColor; border-radius: calc(var(--w) * .06);
+  box-shadow: inset 0 0 0 calc(var(--w) * .014) #f3e8cf, inset 0 0 0 calc(var(--w) * .03) currentColor;
+  -webkit-mask: radial-gradient(circle at 30% 40%, #000 60%, #0009 75%, #000 90%);
+}
+.di-carimbo.di-oval { border-radius: 50%; }
+.di-carimbo.cor-azul { color: #24446e; }
+.di-carimbo .txt {
+  font: 600 calc(var(--w) * .1) / 1.05 "Cinzel", serif; letter-spacing: .08em; text-transform: uppercase; text-align: center;
+  padding: 0 calc(var(--w) * .06); white-space: pre-wrap;
+}
+
+/* ---------- Edição (escrivaninha) ---------- */
+.editavel .di { cursor: grab; touch-action: none; }
+.editavel .di:active { cursor: grabbing; }
+.editavel .di.sel { outline: 2px dashed #8e1f17; outline-offset: 4px; }
+.alca { display: none; position: absolute; z-index: 5; width: 16px; height: 16px; border-radius: 50%; background: #8e1f17; border: 2px solid #f3e8cf; box-shadow: 0 1px 3px #0006; touch-action: none; }
+.editavel .di.sel .alca { display: block; }
+.alca.tam { right: -10px; bottom: -10px; cursor: nwse-resize; }
+.alca.giro { left: 50%; top: -30px; margin-left: -8px; cursor: grab; }
+.alca.giro::after { content: ""; position: absolute; left: 6px; top: 14px; width: 2px; height: 14px; background: #8e1f17; }

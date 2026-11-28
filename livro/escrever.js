@@ -17,6 +17,8 @@ let pendente = null;     // timer do salvamento
 let salvando = false;
 let sujo = false;        // há texto não salvo
 let ultimoSalvo = new Map();
+const aoAbrir = [];        // outras abas registram o que fazer ao entrar
+const antesDeSair = [];    // salvamentos pendentes das outras abas
 
 function romano(n) {
   let r = "";
@@ -68,6 +70,7 @@ $("form-entrar").addEventListener("submit", async e => {
 });
 $("sair").addEventListener("click", async () => {
   await salvarAgora();
+  for (const f of antesDeSair) await f();
   gravarChave(null);
   location.reload();
 });
@@ -281,6 +284,7 @@ async function abrirMesa() {
   await escolher(capitulos.some(c => c.id === ultimo) ? ultimo : capitulos[0]?.id ?? null);
   estado("Pronto. O que você escrever aparece na hora no livro.", "salvo");
   ouvirMudancas();
+  for (const f of aoAbrir) { try { await f(); } catch (e) { console.error(e); } }
 }
 
 (async () => {
@@ -292,3 +296,35 @@ async function abrirMesa() {
   } catch {}
   $("senha").focus();
 })();
+
+/* ---------- Abas ---------- */
+document.querySelectorAll(".abas [role=tab]").forEach(aba => aba.addEventListener("click", async () => {
+  await salvarAgora();
+  for (const f of antesDeSair) await f();
+  document.querySelectorAll(".abas [role=tab]").forEach(a => {
+    const sel = a === aba;
+    a.setAttribute("aria-selected", String(sel));
+    $(a.getAttribute("aria-controls")).hidden = !sel;
+  });
+  try { localStorage.setItem("lourenzzo-aba", aba.id); } catch {}
+  document.dispatchEvent(new CustomEvent("aba", { detail: aba.id }));
+}));
+aoAbrir.push(() => { let a = null; try { a = localStorage.getItem("lourenzzo-aba"); } catch {} if (a && $(a)) $(a).click(); });
+
+/* ---------- Ligar trecho a uma anotação ---------- */
+function preencherLigar(lista) {
+  const sel = $("ligar-sel");
+  sel.replaceChildren(new Option("✠ Ligar a uma anotação…", ""), ...lista.map(a => new Option(a.titulo || "Sem título", a.titulo || "")));
+}
+$("ligar-sel").addEventListener("change", () => {
+  const alvo = $("ligar-sel").value;
+  $("ligar-sel").value = "";
+  if (!alvo) return;
+  const t = $("texto"), a = t.selectionStart, b = t.selectionEnd;
+  const trecho = t.value.slice(a, b).trim();
+  if (!trecho) { estado("Selecione primeiro a palavra ou o trecho do capítulo que vai levar à anotação.", "erro"); t.focus(); return; }
+  const marca = trecho === alvo ? `[[${trecho}]]` : `[[${trecho}|${alvo}]]`;
+  t.setRangeText(marca, a, b, "end");
+  t.focus();
+  contar(); agendar();
+});

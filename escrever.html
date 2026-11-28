@@ -6,9 +6,13 @@
   <meta name="theme-color" content="#120b0a">
   <meta name="robots" content="noindex">
   <title>Escrivaninha · O Marcado pela Penitência</title>
-  <link rel="stylesheet" href="livro/escrever.css?v=1">
+  <link rel="stylesheet" href="livro/escrever.css?v=3">
+  <link rel="stylesheet" href="livro/diario.css?v=2">
   <script defer src="livro/supabase.js?v=2.119.2"></script>
-  <script defer src="livro/escrever.js?v=1"></script>
+  <script defer src="livro/diario.js?v=2"></script>
+  <script defer src="livro/escrever.js?v=2"></script>
+  <script defer src="livro/escrever-diario.js?v=2"></script>
+  <script defer src="livro/escrever-capa.js?v=1"></script>
 </head>
 <body>
   <section class="entrada" id="entrada" aria-labelledby="entrada-titulo">
@@ -28,15 +32,21 @@
   <div class="mesa" id="mesa" hidden>
     <header class="topo">
       <a class="voltar" href="index.html" target="_blank" rel="noopener">Abrir o livro ↗</a>
-      <span class="marca">O Marcado pela Penitência · Escrivaninha</span>
+      <span class="marca">Escrivaninha</span>
+      <nav class="abas" role="tablist" aria-label="O que editar">
+        <button type="button" role="tab" id="aba-capitulos" aria-selected="true" aria-controls="painel-capitulos">Capítulos</button>
+        <button type="button" role="tab" id="aba-diario" aria-selected="false" aria-controls="painel-diario">Anotações</button>
+        <button type="button" role="tab" id="aba-capa" aria-selected="false" aria-controls="painel-capa">Capa e abertura</button>
+      </nav>
       <span class="estado" id="estado" role="status">Pronto</span>
       <button type="button" id="sair">Sair</button>
     </header>
 
-    <div class="corpo">
+    <!-- ============ CAPÍTULOS ============ -->
+    <div class="corpo" id="painel-capitulos" role="tabpanel" aria-labelledby="aba-capitulos">
       <aside class="lateral" aria-label="Capítulos">
         <p class="rotulo">Capítulos</p>
-        <ol id="lista"></ol>
+        <ol id="lista" class="lista"></ol>
         <button type="button" id="novo" class="principal">+ Novo capítulo</button>
         <div class="acoes" id="acoes">
           <button type="button" id="subir" title="Mover para antes">↑ Antes</button>
@@ -62,12 +72,126 @@
         <input id="titulo" class="titulo" type="text" maxlength="200" placeholder="Título do capítulo">
         <div class="ferramentas">
           <button type="button" id="fala" title="Inserir travessão de fala">— Fala</button>
-          <span class="dica">Cada linha vira um parágrafo. Falas começam com —</span>
+          <span class="ligar">
+            <label class="sr-only" for="ligar-sel">Ligar o trecho selecionado a uma anotação</label>
+            <select id="ligar-sel"><option value="">✠ Ligar a uma anotação…</option></select>
+          </span>
+          <span class="dica">Cada linha vira um parágrafo. Selecione palavras e escolha uma anotação para ligá-las.</span>
           <span class="contagem" id="contagem"></span>
         </div>
         <label class="sr-only" for="texto">Texto do capítulo</label>
         <textarea id="texto" spellcheck="true" placeholder="Era uma vez, no West Blue…"></textarea>
       </main>
+    </div>
+
+    <!-- ============ ANOTAÇÕES ============ -->
+    <div class="corpo corpo-diario" id="painel-diario" role="tabpanel" aria-labelledby="aba-diario" hidden>
+      <aside class="lateral" aria-label="Anotações">
+        <p class="rotulo">Anotações de Lourenzzo</p>
+        <ol id="d-lista" class="lista"></ol>
+        <button type="button" id="d-nova" class="principal">+ Nova anotação</button>
+        <div class="acoes" id="d-acoes">
+          <button type="button" id="d-subir">↑ Antes</button>
+          <button type="button" id="d-descer">↓ Depois</button>
+          <button type="button" id="d-apagar" class="perigo">Apagar anotação</button>
+        </div>
+      </aside>
+
+      <section class="mesa-diario" id="d-mesa" aria-label="Página da anotação">
+        <div class="d-barra">
+          <span class="rotulo">Soltar na página:</span>
+          <button type="button" data-novo="foto">📷 Foto</button>
+          <button type="button" data-novo="desenho">✎ Desenho</button>
+          <button type="button" data-novo="recorte">✂ Recorte</button>
+          <button type="button" data-novo="bilhete">▤ Bilhete</button>
+          <button type="button" data-novo="carimbo">◉ Carimbo</button>
+          <input type="file" id="d-arquivo" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        </div>
+        <div class="d-palco" id="d-palco">
+          <div class="d-papel" id="d-papel"><div class="editavel" id="d-pagina"></div></div>
+        </div>
+        <div class="d-paginas">
+          <button type="button" id="d-pag-ant" aria-label="Página anterior da anotação">‹</button>
+          <span id="d-pag-num">Página 1 de 1</span>
+          <button type="button" id="d-pag-prox" aria-label="Próxima página da anotação">›</button>
+          <span class="dica">Arraste os itens. A bolinha de cima gira, a do canto muda o tamanho.</span>
+        </div>
+      </section>
+
+      <aside class="d-lado">
+        <section class="d-item" id="d-item" hidden>
+          <p class="rotulo" id="d-item-tipo">Item</p>
+          <label id="d-leg-rot">Legenda<input id="d-leg" type="text" maxlength="160" placeholder="Escrita embaixo da imagem"></label>
+          <label id="d-txt-rot">Texto<textarea id="d-txt" rows="3" maxlength="400"></textarea></label>
+          <div class="d-linha">
+            <label id="d-cor-rot">Cor<select id="d-cor"></select></label>
+            <label>Contorno do texto<select id="d-contorno"><option value="caixa">Retângulo</option><option value="oval">Oval</option></select></label>
+          </div>
+          <label>Tamanho<input id="d-tam" type="range" min="12" max="100" step="1"></label>
+          <label>Inclinação<input id="d-giro" type="range" min="-30" max="30" step="1"></label>
+          <div class="d-linha">
+            <label>Página<select id="d-pag"></select></label>
+            <button type="button" id="d-trocar-img">Trocar imagem</button>
+          </div>
+          <button type="button" id="d-remover" class="perigo">Remover da página</button>
+        </section>
+
+        <section class="d-campos" id="d-campos">
+          <label>Título<input id="d-titulo" type="text" maxlength="200" placeholder="Ex.: Mika, a navegadora"></label>
+          <div class="d-linha">
+            <label>Tipo<select id="d-tipo"></select></label>
+            <label>Data ou sessão<input id="d-sub" type="text" maxlength="200" placeholder="Ex.: Sessão 4 · 27/11"></label>
+          </div>
+          <label for="d-texto">Texto (à mão)</label>
+          <textarea id="d-texto" spellcheck="true" placeholder="O que Lourenzzo escreveu…"></textarea>
+          <details class="ajuda">
+            <summary>Como escrever</summary>
+            <ul>
+              <li>Cada linha vira um parágrafo. Uma linha vazia dá um respiro.</li>
+              <li><code># Título</code> no começo da linha: um subtítulo à mão.</li>
+              <li><code>__sublinhado__</code>, <code>~~riscado~~</code>, <code>**forte**</code>.</li>
+              <li><code>[[Nome]]</code> ou <code>[[texto|Nome da anotação]]</code>: liga a outra anotação.</li>
+            </ul>
+          </details>
+        </section>
+      </aside>
+    </div>
+
+    <!-- ============ CAPA E ABERTURA ============ -->
+    <div class="corpo corpo-capa" id="painel-capa" role="tabpanel" aria-labelledby="aba-capa" hidden>
+      <form class="folha capa-form" id="capa-form">
+        <fieldset>
+          <legend>Capa</legend>
+          <label>Linha de cima<input data-k="capa_l1"></label>
+          <label>Linha do meio (pequena)<input data-k="capa_l2"></label>
+          <label>Linha de baixo<input data-k="capa_l3"></label>
+          <label>Nome embaixo<input data-k="capa_nome"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Folha de rosto</legend>
+          <label>Acima do título<input data-k="rosto_sobre"></label>
+          <label>Título, 1ª linha<input data-k="rosto_l1"></label>
+          <label>Palavra em vermelho<input data-k="rosto_rubro"></label>
+          <label>Título, 2ª linha<input data-k="rosto_l2"></label>
+          <label>Subtítulo<textarea data-k="rosto_sub" rows="2"></textarea></label>
+          <label>Rodapé<input data-k="rosto_pe"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Oração de abertura</legend>
+          <label>Texto<textarea data-k="epigrafe" rows="3"></textarea></label>
+          <label>De onde vem<input data-k="epigrafe_autor"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Anotações</legend>
+          <label>Título da seção<input data-k="diario_titulo"></label>
+          <label>Subtítulo<input data-k="diario_sub"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Última página</legend>
+          <label>Título<input data-k="fim_titulo"></label>
+          <label>Texto<textarea data-k="fim_texto" rows="3"></textarea></label>
+        </fieldset>
+      </form>
     </div>
   </div>
 </body>

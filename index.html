@@ -7,9 +7,11 @@
   <meta name="description" content="O Marcado pela Penitência — a história de Lourenzzo, contada em um livro que se escreve enquanto você lê.">
   <title>O Marcado pela Penitência · Lourenzzo</title>
   <link rel="preload" href="livro/fontes/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="livro/livro.css?v=3">
+  <link rel="stylesheet" href="livro/livro.css?v=5">
+  <link rel="stylesheet" href="livro/diario.css?v=2">
   <script defer src="livro/supabase.js?v=2.119.2"></script>
-  <script defer src="livro/livro.js?v=3"></script>
+  <script defer src="livro/diario.js?v=2"></script>
+  <script defer src="livro/livro.js?v=4"></script>
 </head>
 <body>
   <div class="luz" aria-hidden="true"></div>
@@ -132,6 +134,15 @@
     <button class="seta prox" id="prox" type="button" aria-label="Próxima página" hidden>›</button>
     <p class="dica-leitura" id="dica" hidden>Toque na página para terminar de escrever · setas para virar</p>
   </main>
+
+  <div class="cartao" id="cartao" role="dialog" aria-modal="false" aria-labelledby="cartao-titulo" hidden>
+    <button type="button" class="cartao-x" id="cartao-x" aria-label="Fechar">×</button>
+    <img id="cartao-img" class="cartao-img" alt="" hidden>
+    <p class="cartao-tipo" id="cartao-tipo"></p>
+    <h2 id="cartao-titulo"></h2>
+    <p id="cartao-texto"></p>
+    <button type="button" class="cartao-ir" id="cartao-ir">Abrir anotação →</button>
+  </div>
 
   <div class="aviso" id="aviso" role="status" hidden>
     <span id="aviso-texto"></span>
