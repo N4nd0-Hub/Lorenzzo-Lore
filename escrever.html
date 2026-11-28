@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#120b0a">
+  <meta name="robots" content="noindex">
+  <title>Escrivaninha · O Marcado pela Penitência</title>
+  <link rel="stylesheet" href="livro/escrever.css?v=1">
+  <script defer src="livro/supabase.js?v=2.119.2"></script>
+  <script defer src="livro/escrever.js?v=1"></script>
+</head>
+<body>
+  <section class="entrada" id="entrada" aria-labelledby="entrada-titulo">
+    <form class="cartao" id="form-entrar">
+      <p class="selo">✠</p>
+      <h1 id="entrada-titulo">Escrivaninha</h1>
+      <p class="sub">Escreva a lore de Lourenzzo. Quem estiver com o livro aberto vê cada mudança na hora.</p>
+      <label for="senha">Senha de escritor</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <label class="lembrar"><input type="checkbox" id="lembrar" checked> Lembrar neste aparelho</label>
+      <p class="erro" id="erro-entrar" role="alert" hidden></p>
+      <button type="submit" class="principal">Entrar</button>
+      <a class="voltar" href="index.html">← Voltar ao livro</a>
+    </form>
+  </section>
+
+  <div class="mesa" id="mesa" hidden>
+    <header class="topo">
+      <a class="voltar" href="index.html" target="_blank" rel="noopener">Abrir o livro ↗</a>
+      <span class="marca">O Marcado pela Penitência · Escrivaninha</span>
+      <span class="estado" id="estado" role="status">Pronto</span>
+      <button type="button" id="sair">Sair</button>
+    </header>
+
+    <div class="corpo">
+      <aside class="lateral" aria-label="Capítulos">
+        <p class="rotulo">Capítulos</p>
+        <ol id="lista"></ol>
+        <button type="button" id="novo" class="principal">+ Novo capítulo</button>
+        <div class="acoes" id="acoes">
+          <button type="button" id="subir" title="Mover para antes">↑ Antes</button>
+          <button type="button" id="descer" title="Mover para depois">↓ Depois</button>
+          <button type="button" id="apagar" class="perigo">Apagar capítulo</button>
+        </div>
+        <details class="extras">
+          <summary>Mais opções</summary>
+          <button type="button" id="baixar-um">Baixar este capítulo (.txt)</button>
+          <button type="button" id="baixar-todos">Baixar a lore inteira (.txt)</button>
+          <form id="form-senha">
+            <label for="senha-nova">Trocar a senha</label>
+            <input id="senha-nova" type="password" autocomplete="new-password" minlength="6" placeholder="Senha nova (mín. 6)">
+            <button type="submit">Trocar</button>
+            <p class="msg" id="msg-senha" role="status"></p>
+          </form>
+        </details>
+      </aside>
+
+      <main class="folha" id="folha">
+        <p class="num" id="num">Capítulo I</p>
+        <label class="sr-only" for="titulo">Título do capítulo</label>
+        <input id="titulo" class="titulo" type="text" maxlength="200" placeholder="Título do capítulo">
+        <div class="ferramentas">
+          <button type="button" id="fala" title="Inserir travessão de fala">— Fala</button>
+          <span class="dica">Cada linha vira um parágrafo. Falas começam com —</span>
+          <span class="contagem" id="contagem"></span>
+        </div>
+        <label class="sr-only" for="texto">Texto do capítulo</label>
+        <textarea id="texto" spellcheck="true" placeholder="Era uma vez, no West Blue…"></textarea>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

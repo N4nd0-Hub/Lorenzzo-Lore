@@ -7,18 +7,21 @@
   <meta name="description" content="O Marcado pela Penitência — a história de Lourenzzo, contada em um livro que se escreve enquanto você lê.">
   <title>O Marcado pela Penitência · Lourenzzo</title>
   <link rel="preload" href="livro/fontes/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="livro/livro.css?v=2">
-  <script defer src="livro/livro.js?v=2"></script>
+  <link rel="stylesheet" href="livro/livro.css?v=3">
+  <script defer src="livro/supabase.js?v=2.119.2"></script>
+  <script defer src="livro/livro.js?v=3"></script>
 </head>
 <body>
   <div class="luz" aria-hidden="true"></div>
 
   <header class="barra" id="barra" hidden>
     <button type="button" id="b-sumario" title="Ir para o sumário">Sumário</button>
-    <button type="button" id="b-notas" title="Anotações de Lourenzzo">Notas <span id="n-notas">0/0</span></button>
+    <span class="ao-vivo" id="ao-vivo" title="Conectado: mudanças na lore aparecem na hora" hidden>Ao vivo</span>
+    <button type="button" id="b-acompanhar" aria-pressed="false" title="Ir sozinho até o trecho que acabou de ser escrito">Acompanhar: não</button>
     <button type="button" id="b-tinta" title="Velocidade em que a tinta aparece">Tinta: normal</button>
     <button type="button" id="b-som" aria-pressed="true" title="Som das páginas">Som ligado</button>
     <a href="jogo.html" class="b-jogo">Jogar o prólogo ↗</a>
+    <a href="escrever.html" class="b-escrever" title="Escrever a lore">Escrever</a>
     <button type="button" id="b-fechar" title="Fechar o livro">Fechar</button>
   </header>
 
@@ -130,12 +133,10 @@
     <p class="dica-leitura" id="dica" hidden>Toque na página para terminar de escrever · setas para virar</p>
   </main>
 
-  <div class="nota" id="nota" role="dialog" aria-modal="false" aria-labelledby="nota-titulo" hidden>
-    <button type="button" class="nota-x" id="nota-x" aria-label="Fechar nota">×</button>
-    <img id="nota-img" class="nota-img" alt="Retrato de Padre Quinn" hidden>
-    <p class="nota-tag">Anotação de Lourenzzo</p>
-    <h2 id="nota-titulo"></h2>
-    <p id="nota-texto"></p>
+  <div class="aviso" id="aviso" role="status" hidden>
+    <span id="aviso-texto"></span>
+    <button type="button" id="aviso-ir">Ir até lá</button>
+    <button type="button" id="aviso-x" aria-label="Fechar aviso">×</button>
   </div>
 
   <div class="medidor" id="medidor" aria-hidden="true"></div>

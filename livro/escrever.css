@@ -1,0 +1,105 @@
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400; font-display: swap; src: url("fontes/eb-garamond-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400; font-display: swap; src: url("fontes/eb-garamond-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Cinzel"; font-style: normal; font-weight: 600; font-display: swap; src: url("fontes/cinzel-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "UnifrakturMaguntia"; font-style: normal; font-weight: 400; font-display: swap; src: url("fontes/unifrakturmaguntia-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IM Fell English"; font-style: italic; font-weight: 400; font-display: swap; src: url("fontes/im-fell-english-latin-400-italic.woff2") format("woff2"); }
+
+:root { color-scheme: dark; --tinta: #2b1a12; --rubrica: #8e1f17; --ouro: #d6ad62; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; color: #efe2c8; font-family: "EB Garamond", Georgia, serif;
+  background: radial-gradient(ellipse 80% 60% at 50% 0, #3a2318 0%, #1d110d 55%, #0b0605 100%) fixed, #0b0605;
+}
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pergaminho, .cartao, .folha {
+  color: var(--tinta);
+  background: radial-gradient(ellipse 120% 90% at 50% 50%, #0000 62%, #6d4a2233 100%), url("pergaminho.jpg") center / cover, #e9dcbf;
+  border: 1px solid #8a6a3a; box-shadow: 0 18px 50px #000b;
+}
+button.principal {
+  border: 1px solid #7a1b14; color: #f6e7c4; padding: 9px 16px; border-radius: 2px;
+  background: linear-gradient(#9b241c, #6e1510); font: 600 11px "Cinzel", serif; letter-spacing: .18em; text-transform: uppercase;
+  box-shadow: inset 0 0 0 2px #c9a14f44;
+}
+.voltar { font: 600 11px "Cinzel", serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ouro); text-decoration: none; }
+
+/* entrada */
+.entrada { min-height: 100%; display: grid; place-items: center; padding: 20px; }
+.cartao { width: min(420px, 100%); padding: 26px 30px 22px; display: grid; gap: 8px; text-align: center; outline: 5px double #e9dcbf44; }
+.selo { margin: 0; font-size: 30px; color: var(--rubrica); }
+.cartao h1 { margin: 0; font: 400 44px/1 "UnifrakturMaguntia", serif; }
+.cartao .sub { margin: 4px 0 12px; font: italic 17px/1.35 "IM Fell English", serif; color: #4b3021; }
+.cartao label { text-align: left; font: 600 10.5px "Cinzel", serif; letter-spacing: .16em; text-transform: uppercase; color: #6d4a33; }
+.cartao input[type=password] { padding: 10px 12px; border: 1px solid #8a6a3a; background: #f6eedb; color: var(--tinta); border-radius: 2px; font-size: 18px; }
+.cartao .lembrar { display: flex; gap: 8px; align-items: center; text-transform: none; letter-spacing: 0; font: 16px "EB Garamond", serif; color: #4b3021; }
+.cartao .erro { margin: 0; color: var(--rubrica); font-style: italic; }
+.cartao .voltar { color: #6e1510; margin-top: 8px; }
+
+/* mesa */
+.mesa { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+.topo { display: flex; align-items: center; gap: 14px; padding: 10px 18px; border-bottom: 1px solid #4a3324; }
+.marca { font: 400 22px "UnifrakturMaguntia", serif; color: #f3e6c8; margin-right: auto; }
+.estado { font: italic 16px "IM Fell English", serif; color: #cdb48a; }
+.estado[data-tipo="salvo"] { color: #b9d79a; }
+.estado[data-tipo="erro"] { color: #ff9c8a; }
+.estado[data-tipo="escrevendo"]::before, .estado[data-tipo="salvando"]::before { content: "✎ "; }
+.topo button, .extras button, .acoes button, .ferramentas button {
+  border: 1px solid #6b4a2b; background: #1a0f0bcc; color: #e8d3a8; padding: 7px 10px; border-radius: 2px;
+  font: 600 10px "Cinzel", serif; letter-spacing: .12em; text-transform: uppercase;
+}
+.corpo { min-height: 0; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; padding: 18px; }
+.lateral { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.rotulo { margin: 0; font: 600 10.5px "Cinzel", serif; letter-spacing: .2em; text-transform: uppercase; color: var(--ouro); }
+#lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+#lista button {
+  width: 100%; display: flex; gap: 10px; align-items: baseline; text-align: left; padding: 9px 10px; border-radius: 2px;
+  background: #1a0f0b99; border: 1px solid #4a3324; color: #efe2c8; font-size: 17px;
+}
+#lista button.ativo { background: #e9dcbf; color: var(--tinta); border-color: #c9a14f; }
+#lista .rom { font: 600 11px "Cinzel", serif; color: var(--ouro); min-width: 2.2em; }
+#lista button.ativo .rom { color: var(--rubrica); }
+#lista .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.acoes .perigo { color: #ff9c8a !important; border-color: #7a2b22 !important; }
+.extras { border-top: 1px solid #4a3324; padding-top: 10px; color: #cdb48a; }
+.extras summary { cursor: pointer; font: 600 10.5px "Cinzel", serif; letter-spacing: .16em; text-transform: uppercase; }
+.extras > button { display: block; width: 100%; margin-top: 8px; }
+.extras form { display: grid; gap: 6px; margin-top: 12px; }
+.extras label { font: 600 10px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; }
+.extras input { padding: 8px; border: 1px solid #6b4a2b; background: #120b0a; border-radius: 2px; }
+.extras .msg { margin: 0; font-style: italic; }
+
+.folha { min-height: 0; display: flex; flex-direction: column; padding: 26px clamp(18px, 5vw, 64px) 18px; }
+.folha .num { margin: 0; text-align: center; font: 600 12px "Cinzel", serif; letter-spacing: .38em; text-transform: uppercase; color: var(--rubrica); }
+.titulo {
+  width: 100%; margin: 6px 0 10px; border: 0; border-bottom: 1px dashed #8a6a3a88; background: transparent; text-align: center;
+  font: 400 clamp(28px, 4vw, 44px)/1.15 "UnifrakturMaguntia", serif; color: var(--tinta); padding: 4px;
+}
+.titulo::placeholder { color: #6d4a3366; }
+.ferramentas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 6px 0 10px; border-bottom: 1px solid #8a6a3a44; }
+.ferramentas button { background: #f3e8cf !important; color: #6e1510 !important; border-color: #8a6a3a !important; }
+.dica { font: italic 15px "IM Fell English", serif; color: #6d4a33; }
+.contagem { margin-left: auto; font: 600 10px "Cinzel", serif; letter-spacing: .12em; color: #6d4a33; text-transform: uppercase; }
+textarea {
+  flex: 1; min-height: 300px; width: 100%; resize: none; border: 0; background: transparent; padding: 14px 2px;
+  font: 19px/1.7 "EB Garamond", Georgia, serif; color: var(--tinta);
+}
+textarea:focus-visible { outline: none; }
+textarea::placeholder { color: #6d4a3366; font-style: italic; }
+
+@media (max-width: 760px) {
+  .mesa { height: auto; min-height: 100%; }
+  .topo { flex-wrap: wrap; gap: 8px; }
+  .marca { font-size: 18px; width: 100%; order: -1; }
+  .estado { width: 100%; order: 5; font-size: 15px; }
+  .corpo { grid-template-columns: 1fr; padding: 10px; }
+  #lista { grid-auto-flow: column; grid-auto-columns: minmax(160px, 1fr); overflow-x: auto; }
+  .folha { padding: 16px 14px; }
+  textarea { min-height: 60vh; font-size: 18px; }
+}

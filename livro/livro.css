@@ -243,11 +243,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
 .texto p.inicio { text-indent: 0; }
 .texto p.inicio::first-line { font-variant: small-caps; letter-spacing: .04em; }
 
-.kw { color: #7a1b14; background: linear-gradient(transparent 62%, #b8873a2e 62%); cursor: pointer; border-radius: 1px; transition: background .2s; }
-.kw:hover, .kw:focus-visible { background: linear-gradient(transparent 0, #b8873a40 0); outline: none; }
-.kw.lida { color: #5a2a14; }
-.kw::after { content: "✠"; font-size: .55em; vertical-align: .7em; margin-left: .1em; color: #a3201b; }
-.kw.lida::after { color: #9c8a6a; }
 
 /* páginas especiais */
 .centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
@@ -260,7 +255,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
 .epigrafe blockquote { margin: 0 8%; font: italic calc(var(--fs) * 1.28)/1.5 "IM Fell English", serif; color: #3a2418; }
 .epigrafe blockquote::before { content: "“"; display: block; font: calc(var(--fs) * 3.4)/.6 "UnifrakturMaguntia", serif; color: var(--rubrica); margin-bottom: .2em; }
 .epigrafe cite { display: block; margin-top: 1.3em; font: 600 calc(var(--fs) * .62) "Cinzel", serif; letter-spacing: .26em; color: #6d4a33; font-style: normal; text-transform: uppercase; }
-.sumario h2, .notas-pag h2 { text-align: center; margin: .1em 0 .2em; font: 400 calc(var(--fs) * 2)/1.1 "UnifrakturMaguntia", serif; color: var(--tinta); }
+.sumario h2 { text-align: center; margin: .1em 0 .2em; font: 400 calc(var(--fs) * 2)/1.1 "UnifrakturMaguntia", serif; color: var(--tinta); }
 .sumario ol { list-style: none; margin: 1.6em 0 0; padding: 0; display: grid; gap: .9em; }
 .sumario li button, .sumario li a {
   width: 100%; display: flex; align-items: baseline; gap: .5em; background: none; border: 0; padding: 2px 0; text-align: left;
@@ -272,11 +267,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
 .sumario .jogo-item { margin-top: .6em; padding-top: .9em; border-top: 1px solid #6d4a3344; }
 .sumario .jogo-item a span:first-of-type { font-style: italic; }
 .branca .centro svg { width: 20%; color: #6d4a3366; }
-.notas-pag ul { list-style: none; padding: 0; margin: 1em 0 0; display: grid; gap: .75em; font-size: calc(var(--fs) * .9); line-height: 1.38; }
-.notas-pag li b { display: block; font: 600 calc(var(--fs) * .66) "Cinzel", serif; letter-spacing: .16em; color: var(--rubrica); text-transform: uppercase; }
-.notas-pag li.oculta { color: #6d4a3366; font-style: italic; }
-.notas-pag li.oculta b { color: #6d4a3366; }
-.notas-pag .dica-notas { text-align: center; font: italic calc(var(--fs) * .85) "IM Fell English", serif; color: #6d4a33; margin: .2em 0 0; }
 .fim .continua { font: italic calc(var(--fs) * 1.5) "IM Fell English", serif; color: var(--tinta); margin: .2em 0 1em; }
 .fim p.conv { font-size: calc(var(--fs) * .98); line-height: 1.5; max-width: 30ch; color: #3a2418; }
 .fim .botoes { display: grid; gap: .7em; margin-top: 1.4em; justify-items: center; }
@@ -313,20 +303,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
   font: italic 14px "IM Fell English", serif; color: #cdb48a99;
 }
 
-/* ---------- Nota ---------- */
-.nota {
-  position: fixed; z-index: 40; width: min(320px, calc(100vw - 24px)); padding: 16px 18px 14px;
-  background: url("pergaminho.jpg") 30% 40% / 600px, #efe2c3; color: #2b1a12;
-  border: 1px solid #8a6a3a; box-shadow: 0 14px 34px #000000b3, inset 0 0 26px #6d4a2240;
-  transform: rotate(-1deg); animation: nota .28s ease-out;
-  clip-path: polygon(0 2%, 4% 0, 30% 1%, 55% 0, 80% 1.5%, 100% 0, 99% 30%, 100% 62%, 99% 100%, 70% 98.5%, 40% 100%, 12% 98.6%, 0 100%, 1% 60%);
-}
-@keyframes nota { from { opacity: 0; transform: rotate(-4deg) translateY(8px) scale(.96); } }
-.nota-tag { margin: 0; font: 600 10px "Cinzel", serif; letter-spacing: .24em; color: #8e1f17; text-transform: uppercase; }
-.nota h2 { margin: 4px 0 6px; font: 400 26px/1.05 "UnifrakturMaguntia", serif; }
-.nota p:last-child { margin: 0; font: italic 17px/1.42 "IM Fell English", serif; }
-.nota-x { position: absolute; top: 4px; right: 8px; background: none; border: 0; font-size: 24px; color: #6d4a33; padding: 2px 6px; }
-
 .medidor { position: absolute; left: -9999px; top: 0; visibility: hidden; }
 .medidor .pagina { position: relative; left: 0; }
 .sem-js { position: fixed; inset: 0; display: grid; place-items: center; font-size: 20px; }
@@ -343,6 +319,31 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
   :root { --virar: 1ms; }
 }
 
-.nota-img { display: block; width: calc(100% + 36px); margin: -16px -18px 10px; height: 170px; object-fit: cover; object-position: 50% 18%; background: #1b1411; border-bottom: 1px solid #8a6a3a; }
 .credito { position: fixed; right: 12px; bottom: 8px; margin: 0; font: italic 12px "EB Garamond", serif; color: #8d775f; }
 @media (max-width: 760px) { .credito { display: none; } }
+
+/* ---------- Ao vivo ---------- */
+.ao-vivo {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #4f6b3a; background: #1a0f0bcc;
+  font: 600 10.5px "Cinzel", serif; letter-spacing: .12em; text-transform: uppercase; color: #b9d79a;
+}
+.ao-vivo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8fd16a; animation: pulsar 1.6s ease-in-out infinite; }
+.barra .b-escrever { color: #d8c49c; }
+.barra button[aria-pressed="true"] { border-color: #d6ad62; color: #fff1cf; }
+.texto p.recente { animation: recente var(--resta, 4500ms) ease-out forwards; border-radius: 2px; }
+@keyframes recente {
+  0% { background: #c9a14f55; color: #8e1f17; box-shadow: 0 0 0 3px #c9a14f55; }
+  70% { background: #c9a14f22; color: #5a1d12; box-shadow: 0 0 0 3px #c9a14f22; }
+  100% { background: transparent; box-shadow: 0 0 0 3px transparent; }
+}
+.texto p.vazio { text-indent: 0; text-align: center; margin-top: 2em; font: italic calc(var(--fs) * 1.05) "IM Fell English", serif; color: #6d4a33; }
+.aviso {
+  position: fixed; z-index: 40; left: 50%; bottom: 46px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px 9px 16px; max-width: calc(100vw - 20px);
+  background: url("pergaminho.jpg") center / 600px, #efe2c3; color: #2b1a12; border: 1px solid #8a6a3a;
+  box-shadow: 0 12px 30px #000a; font: italic 16px "IM Fell English", serif; animation: surgir-aviso .3s ease-out;
+}
+@keyframes surgir-aviso { from { opacity: 0; transform: translate(-50%, 8px); } }
+.aviso button { background: none; border: 0; padding: 4px 6px; color: #7a1b14; }
+#aviso-ir { font: 600 10.5px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; border: 1px solid #7a1b14; }
+#aviso-x { font-size: 20px; line-height: 1; }

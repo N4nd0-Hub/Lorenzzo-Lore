@@ -3,41 +3,22 @@
 /* ============================================================
    O Marcado pela Penitência · livro interativo da lore de Lourenzzo
 
-   Para adicionar um capítulo: salve o texto em capitulos/ (mesmo
-   formato do 01: 1ª linha = nome, 2ª linha = título, parágrafos
-   separados por uma linha em branco) e acrescente-o em CAPITULOS.
-   Para criar uma nota clicável, acrescente-a em NOTAS: o "trecho"
-   precisa aparecer exatamente assim no texto (a 1ª ocorrência vira link).
+   Os capítulos ficam no Supabase e são escritos em escrever.html.
+   Quem estiver com o livro aberto vê as mudanças na hora.
+   Se o banco não responder, o livro usa os arquivos de capitulos/.
    ============================================================ */
 
-const CAPITULOS = [
-  { arquivo: "capitulos/01-o-encontro.txt", numero: "I" },
-];
-
-const NOTAS = [
-  { id: "sacerdote", trecho: "sacerdote", titulo: "O sacerdote",
-    texto: "A primeira vez que o vi. A batina rasgada, a queimadura no olho, a arma na cintura. Recuei com medo, sem saber que estava diante do homem que mudaria a minha vida." },
-  { id: "emblema", trecho: "pequeno emblema ao peito", titulo: "O emblema",
-    texto: "Os três traziam o mesmo emblema no peito. Naquela tarde eu não sabia o que ele significava. Hoje carrego o mesmo." },
-  { id: "caderno", trecho: "caderno", titulo: "O caderno",
-    texto: "Ele anotava o nome de cada pessoa que encontrava. Escreveu o dos meus pais também. Foi a primeira vez que alguém prometeu não esquecê-los." },
-  { id: "piratas", trecho: "piratas", titulo: "Piratas",
-    texto: "Ouvi essa palavra naquela noite, entre a fumaça e o choro dos outros. Nunca mais a esqueci." },
-  { id: "demonio", trecho: "demônio perto do porto", titulo: "O demônio do porto",
-    texto: "Alguém jurou ter visto um demônio no porto. Eu estava cansado demais para entender. Hoje me pergunto o que ele viu." },
-  { id: "oracao", trecho: "O mar acolhe toda criatura nascida sob os céus", titulo: "A oração",
-    texto: "O Padre repetiu essa oração em cada sepultamento. Foi a primeira vez que ouvi alguém dizer que o mar cuida das pessoas." },
-  { id: "ordem", trecho: "Ordem da Santa Vigília", titulo: "Ordem da Santa Vigília",
-    texto: "Foram eles que me deram comida, uma cama e um lugar para onde ir. Juramos impedir quem usa poderes que mal compreendemos para subjugar os outros." },
-  { id: "prato", trecho: "pequeno prato de borda azul", titulo: "O prato de borda azul",
-    texto: "Rachado, mas era meu. Foi a única coisa que levei da minha casa, embrulhada num pano junto com a folha dos nomes." },
-  { id: "quinn", trecho: "Padre Quinn", titulo: "Padre Quinn",
-    texto: "Meu mestre. Aquele que me salvou e me treinou para ser quem eu sou hoje.",
-    imagem: "arte/padre-quinn-busto.png" },
-];
+const SUPABASE_URL = "https://spjzctkcuccnmpmevdfk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QCCzRhL4Xd8inW7l4Z1alw_iRODSWvE";
+const RESERVA = ["capitulos/01-o-encontro.txt"];
 
 const VELOCIDADES = [["lenta", 30], ["normal", 14], ["rápida", 5], ["instantânea", 0]];
-const ROMANOS = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+function romano(n) {
+  let r = "";
+  for (const [v, l] of [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]])
+    while (n >= v) { r += l; n -= v; }
+  return r;
+}
 
 const $ = id => document.getElementById(id);
 const livro = $("livro"), raiz = document.documentElement;
@@ -49,11 +30,13 @@ let paginas = [];
 let unica = false, aberto = false, ocupado = false;
 let atual = 0;             // dupla atual (desktop) ou página atual (celular)
 let revelados = new Set(); // âncoras das páginas já escritas
-let lidas = new Set(ler("lourenzzo-notas", []));
 let vel = ler("lourenzzo-tinta", 1);
 let som = ler("lourenzzo-som", true);
 let reveladoAtivo = [];
 let medidas = "";
+let banco = null, aoVivo = false;
+let recentes = new Map();   // "idCapitulo:paragrafo" -> momento até quando destacar
+let acompanhar = ler("lourenzzo-acompanhar", false);
 
 const ORNAMENTO = `<svg class="ornamento" viewBox="0 0 240 18" aria-hidden="true"><g fill="currentColor"><path d="M120 2l7 7-7 7-7-7z"/><path d="M8 9h96M136 9h96" stroke="currentColor" stroke-width="1.2"/><circle cx="104" cy="9" r="2"/><circle cx="136" cy="9" r="2"/><path d="M60 9c8-6 16-6 20 0-4-3-10-3-20 0zM180 9c-8-6-16-6-20 0 4-3 10-3 20 0z"/></g></svg>`;
 const EMBLEMA = `<svg class="emblema" viewBox="-70 -80 140 160" aria-hidden="true"><g fill="currentColor"><path d="M-8 -56 H8 V-22 H34 V-6 H8 V28 H-8 V-6 H-34 V-22 H-8 Z"/><path d="M-54 36 q9-9 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 v6 q-9-9-18 0 t-18 0 t-18 0 t-18 0 t-18 0 t-18 0 Z"/><path d="M-45 52 q9-9 18 0 t18 0 t18 0 t18 0 t18 0 v5 q-9-9-18 0 t-18 0 t-18 0 t-18 0 t-18 0 Z"/></g><circle r="70" fill="none" stroke="currentColor" stroke-width="3"/><circle r="62" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
@@ -61,71 +44,63 @@ const EMBLEMA = `<svg class="emblema" viewBox="-70 -80 140 160" aria-hidden="tru
 /* ---------------- Texto ---------------- */
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-async function carregarCapitulos() {
-  capitulos = await Promise.all(CAPITULOS.map(async (c, i) => {
+function paragrafosDe(texto) {
+  return String(texto || "").replace(/\r/g, "").split(/\n+/).map(p => p.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+
+function montar(lista) {
+  capitulos = lista.map((c, i) => {
+    const pars = paragrafosDe(c.texto).map((texto, pi) => ({
+      texto, chave: `${c.id}:${pi}`, pi,
+      tokens: texto.match(/\S+/g) || [],
+      fala: /^[—–-]/.test(texto), inicio: pi === 0 && /^\p{L}/u.test(texto), verso: pi + 1,
+    }));
+    return { id: String(c.id), numero: romano(i + 1), titulo: c.titulo || "Sem título", pars };
+  });
+}
+
+async function doBanco() {
+  if (!banco) throw new Error("sem banco");
+  const { data, error } = await banco.from("capitulos").select("id, ordem, titulo, texto").order("ordem");
+  if (error) throw error;
+  return data;
+}
+
+async function daReserva() {
+  return Promise.all(RESERVA.map(async (arquivo, i) => {
     try {
-      const r = await fetch(c.arquivo, { cache: "no-cache" });
+      const r = await fetch(arquivo, { cache: "no-cache" });
       if (!r.ok) throw new Error(r.status);
       const linhas = (await r.text()).replace(/\r/g, "").split("\n");
       const cheias = linhas.map(l => l.trim());
       const idx = cheias.findIndex(Boolean);
       const idx2 = cheias.findIndex((l, j) => j > idx && l);
-      const corpo = cheias.slice(idx2 + 1).join("\n").split(/\n\s*\n+/).map(p => p.replace(/\s*\n\s*/g, " ").trim()).filter(Boolean);
-      return { n: i, numero: c.numero || ROMANOS[i], personagem: cheias[idx], titulo: cheias[idx2], paragrafos: corpo };
+      return { id: "r" + i, titulo: cheias[idx2], texto: cheias.slice(idx2 + 1).join("\n") };
     } catch {
-      return { n: i, numero: c.numero || ROMANOS[i], titulo: "Capítulo indisponível", paragrafos: [], erro: true };
+      return { id: "r" + i, titulo: "Capítulo indisponível", texto: "" };
     }
   }));
-  // tokens + notas (1ª ocorrência de cada trecho vira link)
-  const pendentes = new Map(NOTAS.map(n => [n.id, n]));
-  let verso = 0;
-  for (const cap of capitulos) {
-    verso = 0;
-    cap.pars = cap.paragrafos.map((texto, pi) => {
-      const marcas = [];
-      for (const [id, nota] of pendentes) {
-        const at = texto.indexOf(nota.trecho);
-        if (at >= 0) { marcas.push([at, at + nota.trecho.length, id]); pendentes.delete(id); }
-      }
-      const tokens = [];
-      const re = /\S+/g; let m;
-      while ((m = re.exec(texto))) {
-        const a = m.index, b = a + m[0].length;
-        const marca = marcas.find(([x, y]) => a < y && b > x);
-        tokens.push({ t: m[0], kw: marca ? marca[2] : null });
-      }
-      return { tokens, fala: /^[—–-]/.test(texto), inicio: pi === 0 && /^\p{L}/u.test(texto), verso: ++verso };
-    });
-  }
 }
 
-function htmlTokens(tokens) {
-  let h = "", kw = null;
-  tokens.forEach((tk, i) => {
-    if (tk.kw !== kw) {
-      if (kw) h += "</span>";
-      if (i) h += " ";
-      if (tk.kw) h += `<span class="kw${lidas.has(tk.kw) ? " lida" : ""}" data-nota="${tk.kw}" role="button" tabindex="0">`;
-      kw = tk.kw;
-    } else if (i) h += " ";
-    h += esc(tk.t);
-  });
-  if (kw) h += "</span>";
-  return h;
+async function carregarCapitulos() {
+  try { montar(await doBanco()); return true; }
+  catch { montar(await daReserva()); return false; }
 }
+
+function htmlTokens(tokens) { return esc(tokens.join(" ")); }
 
 function htmlPar(par, de, ate) {
   const cls = [];
   if (de > 0) cls.push("cont");
   if (par.fala) cls.push("fala");
   if (par.inicio && de === 0) cls.push("inicio");
-  let h = `<p class="${cls.join(" ")}">`;
+  let h = `<p class="${cls.join(" ")}" data-k="${par.chave}">`;
   let toks = par.tokens.slice(de, ate);
   if (de === 0) {
     if (par.inicio) {
-      const [primeira, ...resto] = [...toks[0].t];
+      const [primeira, ...resto] = [...toks[0]];
       h += `<span class="capitular" aria-hidden="true">${esc(primeira)}</span><span class="sr-only">${esc(primeira)}</span>`;
-      toks = [{ ...toks[0], t: resto.join("") }, ...toks.slice(1)];
+      toks = [resto.join(""), ...toks.slice(1)];
     } else h += `<span class="vers">${par.verso}</span>`;
   }
   return h + htmlTokens(toks) + "</p>";
@@ -152,12 +127,10 @@ function epigrafe() {
 }
 function sumario() {
   const itens = capitulos.map(c => {
-    const pag = paginas.findIndex(p => p.ancora === `c${c.n}-abertura`);
+    const pag = paginas.findIndex(p => p.ancora === `c${c.id}-abertura`);
     return `<li><button type="button" data-ir="${pag}"><span class="rom">${c.numero}</span><span>${esc(c.titulo)}</span><span class="pont"></span><span>${pag + 1}</span></button></li>`;
   }).join("");
-  const notas = paginas.findIndex(p => p.ancora === "notas-0");
   return casca(`<h2>Sumário</h2>${ORNAMENTO}<ol>${itens}
-    <li><button type="button" data-ir="${notas}"><span class="rom">✠</span><span>Anotações de Lourenzzo</span><span class="pont"></span><span>${notas + 1}</span></button></li>
     <li class="jogo-item"><a href="jogo.html"><span class="rom">▸</span><span>Prólogo jogável: o treino na floresta</span><span class="pont"></span><span>↗</span></a></li>
   </ol>`, { classe: "sumario" });
 }
@@ -192,18 +165,20 @@ function paginar() {
   };
 
   for (const cap of capitulos) {
-    if (lista.length % 2 === 1) lista.push(paginaFixa(`c${cap.n}-branca`, branca));
+    if (lista.length % 2 === 1) lista.push(paginaFixa(`c${cap.id}-branca`, branca));
     let par = 0, de = 0, primeira = true;
     const total = cap.pars.length;
-    if (cap.erro) {
-      lista.push(paginaFixa(`c${cap.n}-abertura`, () => casca(`<div class="abertura"><div class="num">Capítulo ${cap.numero}</div><h2>${esc(cap.titulo)}</h2>${ORNAMENTO}</div><p class="erro-cap">Não foi possível carregar o texto. Abra o livro pelo site publicado.</p>`)));
+    if (!total) {
+      const titulo = cap.titulo;
+      lista.push({ ancora: `c${cap.id}-abertura`, cap: cap.id, par: 0, render: (num, lado) => casca(`<div class="texto"><div class="abertura"><div class="num">Capítulo ${cap.numero}</div><h2>${esc(cap.titulo)}</h2>${ORNAMENTO}</div><p class="vazio">Estas páginas ainda estão em branco…</p></div>`, { cabeca: lado === "esq" ? "O Marcado pela Penitência" : titulo, numero: num }) });
       continue;
     }
     while (par < total) {
       const abertura = primeira ? `<div class="abertura"><div class="num">Capítulo ${cap.numero}</div><h2>${esc(cap.titulo)}</h2>${ORNAMENTO}</div>` : "";
       sonda.innerHTML = casca(`<div class="texto">${abertura}</div>`, { cabeca: "x", numero: "0" });
       const texto = sonda.querySelector(".texto");
-      const ancora = primeira ? `c${cap.n}-abertura` : `c${cap.n}-${par}-${de}`;
+      const ancora = primeira ? `c${cap.id}-abertura` : `c${cap.id}-${par}-${de}`;
+      const inicioPar = par;
       let html = abertura;
       let usou = false;
       while (par < total) {
@@ -226,27 +201,11 @@ function paginar() {
       }
       const corpo = html;
       const titulo = cap.titulo;
-      lista.push({ ancora, cap: cap.n, render: (num, lado) => casca(`<div class="texto">${corpo}</div>`, { cabeca: lado === "esq" ? "O Marcado pela Penitência" : titulo, numero: num }) });
+      lista.push({ ancora, cap: cap.id, par: inicioPar, render: (num, lado) => casca(`<div class="texto">${corpo}</div>`, { cabeca: lado === "esq" ? "O Marcado pela Penitência" : titulo, numero: num }) });
       primeira = false;
     }
   }
 
-  // anotações de Lourenzzo (paginadas com todas visíveis)
-  const notasHtml = (de, ate) => `${de === 0 ? `<h2>Anotações de Lourenzzo</h2><p class="dica-notas">Toque nas palavras marcadas com ✠ para encontrá-las</p>` : ""}<ul>${NOTAS.slice(de, ate).map(n =>
-    lidas.has(n.id) ? `<li><b>${esc(n.titulo)}</b>${esc(n.texto)}</li>` : `<li class="oculta"><b>${esc(n.titulo)}</b>Ainda não encontrada.</li>`).join("")}</ul>`;
-  let ini = 0, k = 0;
-  while (ini < NOTAS.length) {
-    let fimN = ini + 1;
-    for (let tent = NOTAS.length; tent > ini; tent--) {
-      const salva = lidas; lidas = new Set(NOTAS.map(n => n.id));
-      sonda.innerHTML = casca(`<div class="texto">${notasHtml(ini, tent)}</div>`, { cabeca: "x", numero: "0" });
-      lidas = salva;
-      if (cabe(sonda.querySelector(".texto"))) { fimN = tent; break; }
-    }
-    const a = ini, b = fimN;
-    lista.push({ ancora: `notas-${k++}`, render: (num, lado) => casca(`<div class="texto">${notasHtml(a, b)}</div>`, { cabeca: lado === "esq" ? "O Marcado pela Penitência" : "Notas", numero: num, classe: "notas-pag" }) });
-    ini = fimN;
-  }
   lista.push(paginaFixa("fim", fim));
   $("medidor").innerHTML = "";
   paginas = lista;
@@ -302,6 +261,7 @@ function desenhar() {
     preencher($("p-dir"), dirDe(atual) < paginas.length ? dirDe(atual) : -2, "dir", true);
   }
   atualizarSetas();
+  marcarRecentes();
 }
 
 function atualizarSetas() {
@@ -358,7 +318,7 @@ function revelar(alvo) {
       alvo.classList.remove("revelando");
       // devolve o texto sem as letras separadas (mesma diagramação da paginação)
       partes.forEach((n, k) => { if (n.isConnected) n.innerHTML = originais[k]; });
-      lidas.forEach(id => alvo.querySelectorAll(`.kw[data-nota="${id}"]`).forEach(k => k.classList.add("lida")));
+      marcarRecentes();
       reveladoAtivo = reveladoAtivo.filter(x => x !== item);
       resolve();
     };
@@ -380,7 +340,6 @@ function irPara(alvoIdx, animar = true) {
   alvoIdx = Math.max(0, Math.min(maxAtual(), alvoIdx));
   if (ocupado || alvoIdx === atual || !aberto) return;
   completarTudo();
-  fecharNota();
   const folha = $("folha"), frente = $("folha-frente"), verso = $("folha-verso");
   const indo = alvoIdx > atual;
   if (!animar || matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -439,7 +398,7 @@ function abrir() {
   setTimeout(() => ($("dica").hidden = true), 9000);
 }
 function fechar() {
-  completarTudo(); fecharNota();
+  completarTudo();
   aberto = false; capaSom();
   if (!unica && atual !== 0) { atual = 0; desenhar(); }
   livro.classList.remove("aberto");
@@ -449,31 +408,106 @@ function fechar() {
   ["barra", "ant", "prox", "dica", "credito"].forEach(id => ($(id).hidden = true));
 }
 
-/* ---------------- Notas ---------------- */
-function atualizarContador() { $("n-notas").textContent = `${[...lidas].filter(id => NOTAS.some(n => n.id === id)).length}/${NOTAS.length}`; }
-function abrirNota(span) {
-  const nota = NOTAS.find(n => n.id === span.dataset.nota);
-  if (!nota) return;
-  $("nota-titulo").textContent = nota.titulo;
-  $("nota-texto").textContent = nota.texto;
-  $("nota-img").hidden = !nota.imagem;
-  if (nota.imagem) $("nota-img").src = nota.imagem;
-  const caixa = $("nota");
+/* ---------------- Ao vivo ---------------- */
+function avisar(texto, alvo) {
+  const caixa = $("aviso");
+  $("aviso-texto").textContent = texto;
+  $("aviso-ir").hidden = alvo === undefined || alvo < 0;
+  caixa.dataset.alvo = alvo ?? -1;
   caixa.hidden = false;
-  const r = span.getBoundingClientRect(), w = caixa.offsetWidth, h = caixa.offsetHeight;
-  let x = r.left + r.width / 2 - w / 2, y = r.bottom + 10;
-  if (y + h > innerHeight - 8) y = r.top - h - 10;
-  caixa.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px";
-  caixa.style.top = Math.max(8, y) + "px";
-  if (!lidas.has(nota.id)) {
-    lidas.add(nota.id); guardar("lourenzzo-notas", [...lidas]);
-    document.querySelectorAll(`.kw[data-nota="${nota.id}"]`).forEach(k => k.classList.add("lida"));
-    atualizarContador();
-    sino();
-  }
-  $("nota-x").focus({ preventScroll: true });
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => (caixa.hidden = true), 7000);
 }
-function fecharNota() { $("nota").hidden = true; }
+
+function marcarRecentes() {
+  const agora = Date.now();
+  for (const [k, ate] of recentes) if (ate < agora) recentes.delete(k);
+  document.querySelectorAll("#p-esq p[data-k], #p-dir p[data-k]").forEach(p => {
+    const ate = recentes.get(p.dataset.k);
+    p.classList.toggle("recente", !!ate);
+    if (ate) p.style.setProperty("--resta", Math.max(0, ate - agora) + "ms");
+  });
+}
+
+function posicaoVisivel() {
+  const i = unica ? atual : (dirDe(atual) < paginas.length ? dirDe(atual) : esqDe(atual));
+  const p = paginas[Math.max(0, i)];
+  return p ? { ancora: p.ancora, cap: p.cap, par: p.par } : null;
+}
+
+function indiceDe(pos) {
+  if (!pos) return 0;
+  let k = paginas.findIndex(p => p.ancora === pos.ancora);
+  if (k >= 0) return k;
+  if (pos.cap) {
+    for (let i = 0; i < paginas.length; i++) if (paginas[i].cap === pos.cap && (paginas[i].par ?? 0) <= (pos.par ?? 0)) k = i;
+  }
+  return Math.max(0, k);
+}
+
+function irParaIndiceSemAnimar(k) {
+  atual = Math.min(maxAtual(), unica ? k : Math.ceil(k / 2));
+}
+
+function marcarVisiveisComoLidas() {
+  const idx = unica ? [atual] : [esqDe(atual), dirDe(atual)];
+  idx.forEach(i => { if (paginas[i]) revelados.add(paginas[i].ancora); });
+}
+
+let recarregando = null;
+function aoMudar() {
+  clearTimeout(recarregando);
+  recarregando = setTimeout(recarregarAoVivo, 250);
+}
+
+async function recarregarAoVivo() {
+  const antes = new Map();
+  capitulos.forEach(c => c.pars.forEach(p => antes.set(p.chave, p.texto)));
+  const titulosAntes = new Map(capitulos.map(c => [c.id, c.titulo]));
+  let lista;
+  try { lista = await doBanco(); } catch { return; }
+  const pos = posicaoVisivel();
+  completarTudo();
+  montar(lista);
+  let primeiro = null;
+  const ate = Date.now() + 4500;
+  for (const c of capitulos) {
+    if (!titulosAntes.has(c.id) || titulosAntes.get(c.id) !== c.titulo) primeiro ??= { cap: c.id, par: 0, ancora: `c${c.id}-abertura` };
+    for (const p of c.pars) {
+      if (antes.get(p.chave) !== p.texto) {
+        recentes.set(p.chave, ate);
+        primeiro ??= { cap: c.id, par: p.pi };
+      }
+    }
+  }
+  paginar();
+  if (acompanhar && primeiro) irParaIndiceSemAnimar(indiceDe(primeiro));
+  else irParaIndiceSemAnimar(indiceDe(pos));
+  if (aberto) {
+    marcarVisiveisComoLidas();
+    desenhar();
+    revelarVisiveis();
+    marcarRecentes();
+    if (primeiro) {
+      const alvo = indiceDe(primeiro);
+      const visiveis = unica ? [atual] : [esqDe(atual), dirDe(atual)];
+      const cap = capitulos.find(c => c.id === primeiro.cap);
+      if (!visiveis.includes(alvo)) avisar(`A lore foi atualizada · Capítulo ${cap?.numero ?? ""}`, alvo);
+    }
+  }
+}
+
+function ligarAoVivo() {
+  if (!window.supabase) return;
+  banco = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+  banco.channel("lore")
+    .on("postgres_changes", { event: "*", schema: "public", table: "capitulos" }, aoMudar)
+    .subscribe(estado => {
+      aoVivo = estado === "SUBSCRIBED";
+      $("ao-vivo").hidden = !aoVivo;
+      if (aoVivo && livro.dataset.pronto) aoMudar(); // ao reconectar, busca o que mudou
+    });
+}
 
 /* ---------------- Som ---------------- */
 let audio;
@@ -497,22 +531,14 @@ function ruido(seg, freq, q, vol, ataque = .02) {
 function folheio() { ruido(.42, 2600, .7, .22, .09); setTimeout(() => ruido(.12, 1500, 1.2, .12), 380); }
 function capaSom() { iniciarAudio(); ruido(.5, 380, 1.5, .35, .01); ruido(.9, 900, .5, .08, .2); }
 function tinta(ms) { if (ms > 400) ruido(Math.min(ms / 1000, 2.5), 5200, 2.5, .018, .3); }
-function sino() {
-  if (!som || !audio) return;
-  const t = audio.currentTime;
-  for (const [f, v] of [[660, .05], [990, .025], [1320, .012]]) {
-    const o = audio.createOscillator(), g = audio.createGain();
-    o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + 1.4);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 1.5);
-  }
-}
-
 /* ---------------- Eventos ---------------- */
 function rotularBotoes() {
   $("b-tinta").textContent = "Tinta: " + VELOCIDADES[vel][0];
   raiz.style.setProperty("--vel", VELOCIDADES[vel][1] + "ms");
   $("b-som").textContent = som ? "Som ligado" : "Som desligado";
   $("b-som").setAttribute("aria-pressed", String(som));
+  $("b-acompanhar").textContent = acompanhar ? "Acompanhar: sim" : "Acompanhar: não";
+  $("b-acompanhar").setAttribute("aria-pressed", String(acompanhar));
 }
 
 function ligarEventos() {
@@ -521,38 +547,28 @@ function ligarEventos() {
   $("ant").addEventListener("click", anterior);
   $("b-fechar").addEventListener("click", fechar);
   $("b-sumario").addEventListener("click", () => irParaPagina(paginas.findIndex(p => p.ancora === "sumario")));
-  $("b-notas").addEventListener("click", () => irParaPagina(paginas.findIndex(p => p.ancora === "notas-0")));
+  $("b-acompanhar").addEventListener("click", () => { acompanhar = !acompanhar; guardar("lourenzzo-acompanhar", acompanhar); rotularBotoes(); });
+  $("aviso-ir").addEventListener("click", () => { $("aviso").hidden = true; irParaPagina(Number($("aviso").dataset.alvo)); });
+  $("aviso-x").addEventListener("click", () => ($("aviso").hidden = true));
   $("b-tinta").addEventListener("click", () => { vel = (vel + 1) % VELOCIDADES.length; guardar("lourenzzo-tinta", vel); rotularBotoes(); });
   $("b-som").addEventListener("click", () => { som = !som; guardar("lourenzzo-som", som); if (som) iniciarAudio(); rotularBotoes(); });
-  $("nota-x").addEventListener("click", fecharNota);
 
   for (const lado of ["p-esq", "p-dir"]) {
     $(lado).addEventListener("click", e => {
-      const kw = e.target.closest(".kw");
-      if (kw) { e.stopPropagation(); completarTudo(); abrirNota(kw); return; }
       const ir = e.target.closest("[data-ir]");
       if (ir) { irParaPagina(Number(ir.dataset.ir)); return; }
       if (e.target.closest("a,button")) return;
       if (reveladoAtivo.length) { completarTudo(); return; }
-      if (!$("nota").hidden) { fecharNota(); return; }
       if (unica) {
         const r = $(lado).getBoundingClientRect();
         (e.clientX - r.left < r.width * .35 ? anterior : proxima)();
       } else (lado === "p-dir" ? proxima : anterior)();
     });
-    $(lado).addEventListener("keydown", e => {
-      const kw = e.target.closest(".kw");
-      if (kw && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); abrirNota(kw); }
-    });
   }
-  document.addEventListener("click", e => {
-    if (!$("nota").hidden && !e.target.closest(".nota") && !e.target.closest(".kw")) fecharNota();
-  }, true);
 
   addEventListener("keydown", e => {
-    if (e.target.closest?.(".kw") && (e.key === "Enter" || e.key === " ")) return;
     if (!aberto) { if ((e.key === "Enter" || e.key === " ") && document.activeElement === $("capa")) return; if (e.key === "ArrowRight") abrir(); return; }
-    if (e.key === "Escape") { if (!$("nota").hidden) fecharNota(); else completarTudo(); return; }
+    if (e.key === "Escape") { $("aviso").hidden = true; completarTudo(); return; }
     if (e.target.matches?.("button, a") && (e.key === " " || e.key === "Enter")) return;
     if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); reveladoAtivo.length ? completarTudo() : proxima(); }
     if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); anterior(); }
@@ -577,11 +593,10 @@ function ligarEventos() {
       const nova = medir();
       if (nova === medidas) return;
       medidas = nova;
-      completarTudo(); fecharNota();
-      const ancoraAtual = paginas[unica ? atual : dirDe(atual)]?.ancora ?? paginas[esqDe(atual) ?? 0]?.ancora;
+      completarTudo();
+      const pos = posicaoVisivel();
       paginar();
-      const k = Math.max(0, paginas.findIndex(p => p.ancora === ancoraAtual));
-      atual = Math.min(maxAtual(), unica ? k : Math.ceil(k / 2));
+      irParaIndiceSemAnimar(indiceDe(pos));
       if (aberto) { desenhar(); revelarVisiveis(); }
     }, 220);
   });
@@ -594,9 +609,9 @@ async function iniciar() {
   try {
     await Promise.all(["400 18px 'EB Garamond'", "400 18px UnifrakturMaguntia", "600 12px Cinzel", "italic 18px 'IM Fell English'"].map(f => document.fonts.load(f)));
   } catch {}
+  ligarAoVivo();
   await carregarCapitulos();
   paginar();
-  atualizarContador();
   desenhar();
   livro.dataset.pronto = "1";
 }
