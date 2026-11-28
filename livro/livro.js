@@ -50,6 +50,11 @@ let medidas = "";
 let banco = null, aoVivo = false;
 let recentes = new Map();   // "idCapitulo:paragrafo" -> momento até quando destacar
 let acompanhar = ler("lourenzzo-acompanhar", false);
+const ESCALAS = [.85, .92, 1, 1.1, 1.2, 1.32, 1.45];
+let escala = ler("lourenzzo-escala", 2);
+if (!(escala in ESCALAS)) escala = 2;
+let modo = ler("lourenzzo-modo", null) ?? (matchMedia("(max-width: 760px)").matches ? "rolagem" : "livro");
+let rolando = false;
 
 const ORNAMENTO = `<svg class="ornamento" viewBox="0 0 240 18" aria-hidden="true"><g fill="currentColor"><path d="M120 2l7 7-7 7-7-7z"/><path d="M8 9h96M136 9h96" stroke="currentColor" stroke-width="1.2"/><circle cx="104" cy="9" r="2"/><circle cx="136" cy="9" r="2"/><path d="M60 9c8-6 16-6 20 0-4-3-10-3-20 0zM180 9c-8-6-16-6-20 0 4-3 10-3 20 0z"/></g></svg>`;
 const EMBLEMA = `<svg class="emblema" viewBox="-70 -80 140 160" aria-hidden="true"><g fill="currentColor"><path d="M-8 -56 H8 V-22 H34 V-6 H8 V28 H-8 V-6 H-34 V-22 H-8 Z"/><path d="M-54 36 q9-9 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 v6 q-9-9-18 0 t-18 0 t-18 0 t-18 0 t-18 0 t-18 0 Z"/><path d="M-45 52 q9-9 18 0 t18 0 t18 0 t18 0 t18 0 v5 q-9-9-18 0 t-18 0 t-18 0 t-18 0 t-18 0 Z"/></g><circle r="70" fill="none" stroke="currentColor" stroke-width="3"/><circle r="62" fill="none" stroke="currentColor" stroke-width="1"/></svg>`;
@@ -170,7 +175,6 @@ function sumario() {
   const diario = paginas.findIndex(p => p.ancora === "diario");
   return casca(`<h2>Sumário</h2>${ORNAMENTO}<ol>${itens}
     <li class="diario-item"><button type="button" data-ir="${diario}"><span class="rom">✎</span><span>${esc(D("diario_titulo"))}</span><span class="pont"></span><span>${diario + 1}</span></button></li>
-    <li class="jogo-item"><a href="jogo.html"><span class="rom">▸</span><span>Prólogo jogável: o treino na floresta</span><span class="pont"></span><span>↗</span></a></li>
   </ol>`, { classe: "sumario" });
 }
 function branca() {
@@ -182,8 +186,7 @@ function fim() {
     <p class="continua">${esc(D("fim_titulo"))}</p>
     <p class="conv">${quebras(D("fim_texto"))}</p>
     <div class="botoes">
-      <a class="botao-livro" href="jogo.html">Jogar o prólogo</a>
-      <button class="botao-livro sec" type="button" data-ir="0">Voltar ao início</button>
+      <button class="botao-livro" type="button" data-ir="0">Voltar ao início</button>
     </div>
   </div>`, { classe: "fim" });
 }
@@ -204,7 +207,7 @@ function paginar() {
   };
 
   for (const cap of capitulos) {
-    if (lista.length % 2 === 1) lista.push(paginaFixa(`c${cap.id}-branca`, branca));
+    if (!rolando && lista.length % 2 === 1) lista.push(paginaFixa(`c${cap.id}-branca`, branca));
     let par = 0, de = 0, primeira = true;
     const total = cap.pars.length;
     if (!total) {
@@ -253,7 +256,7 @@ function paginar() {
 
 const ORDEM_TIPOS = ["tripulacao", "sessao", "jornada", "pessoa", "lugar", "outro"];
 function paginarDiario(lista, sonda, cabe) {
-  if (lista.length % 2 === 1) lista.push(paginaFixa("diario-branca", branca));
+  if (!rolando && lista.length % 2 === 1) lista.push(paginaFixa("diario-branca", branca));
   lista.push(paginaFixa("diario", () => casca(`<div class="centro diario-abre">
       <p class="sobre">Caderno de bordo</p>
       <h2>${esc(D("diario_titulo"))}</h2>
@@ -285,7 +288,7 @@ function paginarDiario(lista, sonda, cabe) {
   sonda.innerHTML = casca(`<div class="texto"></div>`, { cabeca: "x", numero: "0" });
   const caixa = sonda.querySelector(".texto");
   const W = caixa.clientWidth, H = caixa.clientHeight;
-  const fs = parseFloat(getComputedStyle(raiz).getPropertyValue("--fs")) || 17;
+  const fs = parseFloat(getComputedStyle($("medidor")).getPropertyValue("--fs")) || 17;
   for (const a of anotacoes) {
     const pags = Diario.diagramar(a, W, H, fs);
     pags.forEach((pg, n) => {
@@ -306,25 +309,46 @@ function htmlPagina(i, lado) {
 /* ---------------- Medidas ---------------- */
 function medir() {
   const vw = innerWidth, vh = innerHeight;
+  const k = ESCALAS[escala];
+  rolando = modo === "rolagem";
   unica = vw < 760 || vw / vh < 1.1;
   const topo = vw < 760 ? 74 : 58, baixo = unica ? 86 : 64;
   const altDisp = vh - topo - baixo;
   let ph = Math.min(altDisp, 920), pw = ph * .7;
   const maxW = unica ? vw - 28 : (vw - 140) / 2;
   if (pw > maxW) { pw = maxW; ph = Math.min(altDisp, pw / (unica ? .6 : .7)); }
-  const fs = Math.max(13.5, Math.min(18.5, pw * .033));
+  const fs = Math.max(13.5, Math.min(18.5, pw * .033)) * k;
   raiz.style.setProperty("--pw", pw.toFixed(1) + "px");
   raiz.style.setProperty("--ph", ph.toFixed(1) + "px");
   raiz.style.setProperty("--fs", fs.toFixed(2) + "px");
   $("cena").style.paddingTop = (topo - baixo) / 2 + "px";
   livro.classList.toggle("unica", unica);
-  return `${unica}|${pw.toFixed(0)}|${ph.toFixed(0)}`;
+  // modo rolagem: páginas mais largas, uma embaixo da outra (só o rolo e o medidor usam essas medidas)
+  let chave = `${unica}|${pw.toFixed(0)}|${ph.toFixed(0)}|${k}`;
+  for (const el of [$("rolo"), $("medidor")]) for (const v of ["--pw", "--ph", "--fs"]) el.style.removeProperty(v);
+  let larguraTexto = pw * .755;
+  if (rolando) {
+    const rpw = Math.min(vw - (vw < 500 ? 16 : 40), 660);
+    const rph = Math.round(rpw / .7);
+    const rfs = Math.max(15, Math.min(19.5, rpw * .036)) * k;
+    for (const el of [$("rolo"), $("medidor")]) {
+      el.style.setProperty("--pw", rpw.toFixed(1) + "px");
+      el.style.setProperty("--ph", rph + "px");
+      el.style.setProperty("--fs", rfs.toFixed(2) + "px");
+    }
+    larguraTexto = rpw * .755;
+    chave += `|r${rpw.toFixed(0)}`;
+  }
+  // em colunas estreitas, sem hifenização, o texto justificado abre buracos: alinha à esquerda
+  raiz.classList.toggle("estreita", larguraTexto / (parseFloat(getComputedStyle(rolando ? $("medidor") : raiz).getPropertyValue("--fs")) || 17) < 24);
+  return chave;
 }
 
 /* ---------------- Exibição ---------------- */
 const esqDe = s => (s > 0 ? 2 * s - 1 : -1); // -1 = guarda (verso da capa)
 const dirDe = s => 2 * s;
-const maxAtual = () => (unica ? paginas.length - 1 : Math.floor(paginas.length / 2));
+const porPagina = () => unica || rolando;
+const maxAtual = () => (porPagina() ? paginas.length - 1 : Math.floor(paginas.length / 2));
 
 function preencher(alvo, i, lado, pendente) {
   alvo.innerHTML = htmlPagina(i, lado);
@@ -337,6 +361,7 @@ function preencher(alvo, i, lado, pendente) {
 }
 
 function desenhar() {
+  if (rolando) { desenharRolo(); return; }
   if (unica) {
     preencher($("p-dir"), atual, "dir", true);
     $("p-esq").innerHTML = "";
@@ -346,6 +371,7 @@ function desenhar() {
   }
   atualizarSetas();
   marcarRecentes();
+  depoisDeMover();
 }
 
 function atualizarSetas() {
@@ -422,6 +448,7 @@ async function revelarVisiveis() {
 /* ---------------- Virar ---------------- */
 function irPara(alvoIdx, animar = true) {
   alvoIdx = Math.max(0, Math.min(maxAtual(), alvoIdx));
+  if (rolando) { if (aberto) { atual = alvoIdx; rolarPara(atual); } return; }
   if (ocupado || alvoIdx === atual || !aberto) return;
   completarTudo();
   const folha = $("folha"), frente = $("folha-frente"), verso = $("folha-verso");
@@ -462,7 +489,7 @@ const proxima = () => irPara(atual + 1);
 const anterior = () => irPara(atual - 1);
 function irParaPagina(k) {
   if (k < 0) return;
-  irPara(unica ? k : Math.ceil(k / 2));
+  irPara(porPagina() ? k : Math.ceil(k / 2));
 }
 
 /* ---------------- Abrir / fechar ---------------- */
@@ -470,43 +497,160 @@ function abrir() {
   if (aberto) return;
   aberto = true;
   iniciarAudio(); capaSom();
-  livro.classList.remove("fechado");
   $("capa").setAttribute("aria-label", "Capa do livro");
   $("capa").tabIndex = -1;
-  ["barra", "ant", "prox", "dica", "credito"].forEach(id => ($(id).hidden = false));
-  $("dica").textContent = unica ? "Toque na página para terminar de escrever · deslize para virar" : "Clique na página para terminar de escrever · setas para virar";
   $("capa").blur();
-  atual = 0; desenhar();
-  setTimeout(() => { if (aberto) livro.classList.add("aberto"); }, 1300);
-  setTimeout(() => { revelarVisiveis(); }, 1150);
-  setTimeout(() => ($("dica").hidden = true), 9000);
+  $("barra").hidden = false;
+  atual = 0;
+  if (rolando) {
+    livro.classList.remove("fechado");
+    setTimeout(() => { if (aberto && rolando) mostrarRolo(); }, 650);
+  } else {
+    livro.classList.remove("fechado");
+    ["ant", "prox"].forEach(id => ($(id).hidden = false));
+    dicaAte = Date.now() + 7000;
+    setTimeout(atualizarProgresso, 7100);
+    desenhar();
+    setTimeout(() => { if (aberto) livro.classList.add("aberto"); }, 1300);
+    setTimeout(() => { revelarVisiveis(); }, 1150);
+  }
+  const salva = ler("lourenzzo-posicao", null);
+  setTimeout(() => oferecerRetomar(salva), rolando ? 1100 : 1700);
 }
 function fechar() {
-  completarTudo();
+  completarTudo(); fecharCartao(); fecharAjustes();
   aberto = false; capaSom();
-  if (!unica && atual !== 0) { atual = 0; desenhar(); }
+  $("rolo").hidden = true; $("cena").hidden = false;
+  if (!unica && atual !== 0 && !rolando) { atual = 0; desenhar(); }
   livro.classList.remove("aberto");
   requestAnimationFrame(() => livro.classList.add("fechado"));
   $("capa").setAttribute("aria-label", "Abrir o livro");
   $("capa").tabIndex = 0;
-  ["barra", "ant", "prox", "dica", "credito"].forEach(id => ($(id).hidden = true));
+  ["barra", "ant", "prox", "dica", "progresso"].forEach(id => ($(id).hidden = true));
+}
+
+/* ---------------- Modo rolagem ---------------- */
+let observador = null;
+function mostrarRolo() {
+  $("cena").hidden = true;
+  ["ant", "prox", "dica"].forEach(id => ($(id).hidden = true));
+  $("rolo").hidden = false;
+  desenharRolo();
+}
+function desenharRolo() {
+  const rolo = $("rolo");
+  if (rolo.hidden) return;
+  // guarda onde o leitor está dentro da página atual, para não pular
+  const antes = rolo.querySelector(`[data-indice="${atual}"]`);
+  const deslocamento = antes ? rolo.scrollTop - antes.offsetTop : 0;
+  observador?.disconnect();
+  rolo.innerHTML = paginas.map((p, i) => `<section class="pagina dir rolo-pag" data-indice="${i}" aria-label="Página ${i + 1}"></section>`).join("");
+  observador = new IntersectionObserver(entradas => {
+    for (const e of entradas) if (e.isIntersecting && !e.target.dataset.cheia) encherRolo(e.target);
+  }, { root: rolo, rootMargin: "1600px 0px" });
+  rolo.querySelectorAll(".rolo-pag").forEach(el => observador.observe(el));
+  const alvo = rolo.querySelector(`[data-indice="${atual}"]`);
+  if (alvo) { encherRolo(alvo); rolo.scrollTop = alvo.offsetTop + (antes ? deslocamento : -12); }
+  atualizarProgresso();
+}
+function encherRolo(el) {
+  const i = Number(el.dataset.indice);
+  el.innerHTML = htmlPagina(i, "dir");
+  el.dataset.cheia = "1";
+  revelados.add(paginas[i]?.ancora);
+  marcarRecentes();
+}
+function rolarPara(i, suave = true) {
+  const el = $("rolo").querySelector(`[data-indice="${i}"]`);
+  if (!el) return;
+  encherRolo(el);
+  $("rolo").scrollTo({ top: el.offsetTop - 12, behavior: suave && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+}
+function indiceNoRolo() {
+  const rolo = $("rolo"), topo = rolo.scrollTop + rolo.clientHeight * .3;
+  let i = 0;
+  for (const el of rolo.children) { if (el.offsetTop <= topo) i = Number(el.dataset.indice); else break; }
+  return i;
+}
+
+/* ---------------- Posição, progresso e retomar ---------------- */
+function rotuloDe(i) {
+  const p = paginas[i];
+  if (!p) return "";
+  if (p.cap) { const c = capitulos.find(x => x.id === p.cap); if (c) return `Capítulo ${c.numero} · ${c.titulo}`; }
+  if (p.anot) { const a = anotacoes.find(x => x.id === p.anot); return `${D("diario_titulo")} · ${a?.titulo || "Sem título"}`; }
+  if (p.ancora?.startsWith("indice") || p.ancora === "diario") return D("diario_titulo");
+  if (p.ancora === "sumario") return "Sumário";
+  if (p.ancora === "fim") return "Fim";
+  return "Abertura";
+}
+function paginaVisivel() {
+  if (porPagina()) return atual;
+  const d = dirDe(atual);
+  return d < paginas.length ? d : esqDe(atual);
+}
+function atualizarProgresso() {
+  if (!aberto || !paginas.length) { $("progresso").hidden = true; return; }
+  const i = Math.max(0, paginaVisivel());
+  $("progresso").hidden = false;
+  $("prog-texto").textContent = !rolando && Date.now() < dicaAte
+    ? (unica ? "Toque na página para terminar de escrever · deslize para virar" : "Clique na página para terminar de escrever · setas para virar")
+    : `${rotuloDe(i)} · página ${i + 1} de ${paginas.length}`;
+  $("prog-i").style.width = ((i + 1) / paginas.length * 100).toFixed(1) + "%";
+}
+let salvarPos = 0, dicaAte = 0;
+function depoisDeMover() {
+  atualizarProgresso();
+  clearTimeout(salvarPos);
+  salvarPos = setTimeout(() => { if (aberto) guardar("lourenzzo-posicao", posicaoVisivel()); }, 400);
+}
+function oferecerRetomar(pos) {
+  if (!aberto || !pos?.ancora) return;
+  const k = indiceDe(pos);
+  const inicioLeitura = paginas.findIndex(p => p.cap);
+  if (k <= Math.max(2, inicioLeitura) || k === paginaVisivel()) return;
+  avisar(`Continuar de onde você parou? ${rotuloDe(k)}`, k, "Continuar", 15000, true);
+}
+
+/* ---------------- Ajustes de leitura ---------------- */
+function abrirAjustes() { $("ajustes").hidden = false; $("b-ajustes").setAttribute("aria-expanded", "true"); }
+function fecharAjustes() { $("ajustes").hidden = true; $("b-ajustes").setAttribute("aria-expanded", "false"); }
+function relayout() {
+  const pos = aberto ? posicaoVisivel() : null;
+  medidas = medir();
+  completarTudo();
+  paginar();
+  irParaIndiceSemAnimar(indiceDe(pos));
+  if (!aberto) return;
+  if (rolando) mostrarRolo();
+  else {
+    $("rolo").hidden = true; $("cena").hidden = false;
+    ["ant", "prox"].forEach(id => ($(id).hidden = false));
+    livro.classList.remove("fechado"); livro.classList.add("aberto");
+    marcarVisiveisComoLidas();
+    desenhar();
+  }
+  atualizarProgresso();
 }
 
 /* ---------------- Ao vivo ---------------- */
-function avisar(texto, alvo) {
+function avisar(texto, alvo, botao = "Ir até lá", ms = 7000, fixo = false) {
   const caixa = $("aviso");
+  if (avisar.fixo && !caixa.hidden && !fixo) return; // o "continuar de onde parou" tem prioridade
+  avisar.fixo = fixo;
   $("aviso-texto").textContent = texto;
+  $("aviso-ir").textContent = botao;
   $("aviso-ir").hidden = alvo === undefined || alvo < 0;
   caixa.dataset.alvo = alvo ?? -1;
   caixa.hidden = false;
   clearTimeout(avisar.t);
-  avisar.t = setTimeout(() => (caixa.hidden = true), 7000);
+  avisar.t = setTimeout(() => { caixa.hidden = true; avisar.fixo = false; }, ms);
 }
 
 function marcarRecentes() {
   const agora = Date.now();
   for (const [k, ate] of recentes) if (ate < agora) recentes.delete(k);
-  document.querySelectorAll("#p-esq p[data-k], #p-dir p[data-k]").forEach(p => {
+  document.querySelectorAll("#p-esq p[data-k], #p-dir p[data-k], #rolo p[data-k]").forEach(p => {
     const ate = recentes.get(p.dataset.k);
     p.classList.toggle("recente", !!ate);
     if (ate) p.style.setProperty("--resta", Math.max(0, ate - agora) + "ms");
@@ -514,7 +658,7 @@ function marcarRecentes() {
 }
 
 function posicaoVisivel() {
-  const i = unica ? atual : (dirDe(atual) < paginas.length ? dirDe(atual) : esqDe(atual));
+  const i = porPagina() ? atual : (dirDe(atual) < paginas.length ? dirDe(atual) : esqDe(atual));
   const p = paginas[Math.max(0, i)];
   return p ? { ancora: p.ancora, cap: p.cap, par: p.par } : null;
 }
@@ -530,11 +674,11 @@ function indiceDe(pos) {
 }
 
 function irParaIndiceSemAnimar(k) {
-  atual = Math.min(maxAtual(), unica ? k : Math.ceil(k / 2));
+  atual = Math.min(maxAtual(), porPagina() ? k : Math.ceil(k / 2));
 }
 
 function marcarVisiveisComoLidas() {
-  const idx = unica ? [atual] : [esqDe(atual), dirDe(atual)];
+  const idx = porPagina() ? [atual] : [esqDe(atual), dirDe(atual)];
   idx.forEach(i => { if (paginas[i]) revelados.add(paginas[i].ancora); });
 }
 
@@ -580,7 +724,7 @@ async function recarregarAoVivo() {
     marcarRecentes();
     if (primeiro) {
       const alvo = indiceDe(primeiro);
-      const visiveis = unica ? [atual] : [esqDe(atual), dirDe(atual)];
+      const visiveis = porPagina() ? [atual] : [esqDe(atual), dirDe(atual)];
       const cap = capitulos.find(c => c.id === primeiro.cap);
       const onde = cap ? `Capítulo ${cap.numero}` : anotMudou && primeiro.ancora?.startsWith("a") ? `Anotação: ${anotMudou.titulo || "sem título"}` : "Abertura do livro";
       if (!visiveis.includes(alvo)) avisar(`A lore foi atualizada · ${onde}`, alvo);
@@ -654,12 +798,22 @@ function capaSom() { iniciarAudio(); ruido(.5, 380, 1.5, .35, .01); ruido(.9, 90
 function tinta(ms) { if (ms > 400) ruido(Math.min(ms / 1000, 2.5), 5200, 2.5, .018, .3); }
 /* ---------------- Eventos ---------------- */
 function rotularBotoes() {
-  $("b-tinta").textContent = "Tinta: " + VELOCIDADES[vel][0];
   raiz.style.setProperty("--vel", VELOCIDADES[vel][1] + "ms");
-  $("b-som").textContent = som ? "Som ligado" : "Som desligado";
-  $("b-som").setAttribute("aria-pressed", String(som));
-  $("b-acompanhar").textContent = acompanhar ? "Acompanhar: sim" : "Acompanhar: não";
-  $("b-acompanhar").setAttribute("aria-pressed", String(acompanhar));
+  $("aj-tinta").replaceChildren(...VELOCIDADES.map(([nome], i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "radio"); b.dataset.vel = i;
+    b.textContent = nome[0].toUpperCase() + nome.slice(1);
+    b.setAttribute("aria-checked", String(i === vel));
+    return b;
+  }));
+  $("b-som").textContent = som ? "Ligado" : "Desligado";
+  $("b-som").setAttribute("aria-checked", String(som));
+  $("b-acompanhar").textContent = acompanhar ? "Sim" : "Não";
+  $("b-acompanhar").setAttribute("aria-checked", String(acompanhar));
+  $("aj-tam").textContent = Math.round(ESCALAS[escala] * 100) + "%";
+  $("aj-menos").disabled = escala <= 0;
+  $("aj-mais").disabled = escala >= ESCALAS.length - 1;
+  document.querySelectorAll("[data-modo]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.modo === modo)));
 }
 
 function ligarEventos() {
@@ -669,8 +823,8 @@ function ligarEventos() {
   $("b-fechar").addEventListener("click", fechar);
   $("b-sumario").addEventListener("click", () => irParaPagina(paginas.findIndex(p => p.ancora === "sumario")));
   $("b-acompanhar").addEventListener("click", () => { acompanhar = !acompanhar; guardar("lourenzzo-acompanhar", acompanhar); rotularBotoes(); });
-  $("aviso-ir").addEventListener("click", () => { $("aviso").hidden = true; irParaPagina(Number($("aviso").dataset.alvo)); });
-  $("aviso-x").addEventListener("click", () => ($("aviso").hidden = true));
+  $("aviso-ir").addEventListener("click", () => { $("aviso").hidden = true; avisar.fixo = false; irParaPagina(Number($("aviso").dataset.alvo)); });
+  $("aviso-x").addEventListener("click", () => { $("aviso").hidden = true; avisar.fixo = false; });
   $("cartao-x").addEventListener("click", fecharCartao);
   $("cartao-ir").addEventListener("click", () => { const k = Number($("cartao").dataset.alvo); fecharCartao(); irParaPagina(k); });
   document.addEventListener("click", e => { if (!$("cartao").hidden && !e.target.closest("#cartao, .kw")) fecharCartao(); }, true);
@@ -678,7 +832,34 @@ function ligarEventos() {
     const kw = e.target.closest(".kw[data-anotacao]");
     if (kw && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); abrirCartao(kw); }
   });
-  $("b-tinta").addEventListener("click", () => { vel = (vel + 1) % VELOCIDADES.length; guardar("lourenzzo-tinta", vel); rotularBotoes(); });
+  $("aj-tinta").addEventListener("click", e => {
+    const b = e.target.closest("[data-vel]"); if (!b) return;
+    vel = Number(b.dataset.vel); guardar("lourenzzo-tinta", vel); rotularBotoes();
+  });
+  $("b-ajustes").addEventListener("click", () => ($("ajustes").hidden ? abrirAjustes() : fecharAjustes()));
+  document.addEventListener("click", e => { if (!$("ajustes").hidden && !e.target.closest("#ajustes, #b-ajustes")) fecharAjustes(); });
+  $("aj-menos").addEventListener("click", () => { if (escala > 0) { escala--; guardar("lourenzzo-escala", escala); rotularBotoes(); relayout(); } });
+  $("aj-mais").addEventListener("click", () => { if (escala < ESCALAS.length - 1) { escala++; guardar("lourenzzo-escala", escala); rotularBotoes(); relayout(); } });
+  document.querySelectorAll("[data-modo]").forEach(b => b.addEventListener("click", () => {
+    if (modo === b.dataset.modo) return;
+    modo = b.dataset.modo; guardar("lourenzzo-modo", modo); rotularBotoes(); relayout();
+  }));
+  // rolagem: posição, progresso e cliques
+  let rolTimer = 0;
+  $("rolo").addEventListener("scroll", () => {
+    cancelAnimationFrame(rolTimer);
+    rolTimer = requestAnimationFrame(() => { atual = indiceNoRolo(); depoisDeMover(); });
+  }, { passive: true });
+  $("rolo").addEventListener("click", e => {
+    const kw = e.target.closest(".kw[data-anotacao]");
+    if (kw) { e.stopPropagation(); abrirCartao(kw); return; }
+    const ir = e.target.closest("[data-ir]");
+    if (ir) irParaPagina(Number(ir.dataset.ir));
+  });
+  $("rolo").addEventListener("keydown", e => {
+    const kw = e.target.closest(".kw[data-anotacao]");
+    if (kw && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); abrirCartao(kw); }
+  });
   $("b-som").addEventListener("click", () => { som = !som; guardar("lourenzzo-som", som); if (som) iniciarAudio(); rotularBotoes(); });
 
   for (const lado of ["p-esq", "p-dir"]) {
@@ -700,7 +881,8 @@ function ligarEventos() {
   addEventListener("keydown", e => {
     if (!aberto) { if ((e.key === "Enter" || e.key === " ") && document.activeElement === $("capa")) return; if (e.key === "ArrowRight") abrir(); return; }
     if (e.target.closest?.(".kw") && (e.key === "Enter" || e.key === " ")) return;
-    if (e.key === "Escape") { $("aviso").hidden = true; fecharCartao(); completarTudo(); return; }
+    if (e.key === "Escape") { $("aviso").hidden = true; fecharCartao(); fecharAjustes(); completarTudo(); return; }
+    if (rolando) return; // na rolagem, as setas rolam a página normalmente
     if (e.target.matches?.("button, a") && (e.key === " " || e.key === "Enter")) return;
     if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); reveladoAtivo.length ? completarTudo() : proxima(); }
     if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); anterior(); }
@@ -722,14 +904,8 @@ function ligarEventos() {
   addEventListener("resize", () => {
     clearTimeout(espera);
     espera = setTimeout(() => {
-      const nova = medir();
-      if (nova === medidas) return;
-      medidas = nova;
-      completarTudo();
-      const pos = posicaoVisivel();
-      paginar();
-      irParaIndiceSemAnimar(indiceDe(pos));
-      if (aberto) { desenhar(); revelarVisiveis(); }
+      if (medir() === medidas) return;
+      relayout();
     }, 220);
   });
 }

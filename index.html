@@ -7,11 +7,11 @@
   <meta name="description" content="O Marcado pela Penitência — a história de Lourenzzo, contada em um livro que se escreve enquanto você lê.">
   <title>O Marcado pela Penitência · Lourenzzo</title>
   <link rel="preload" href="livro/fontes/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="livro/livro.css?v=6">
+  <link rel="stylesheet" href="livro/livro.css?v=7">
   <link rel="stylesheet" href="livro/diario.css?v=3">
   <script defer src="livro/supabase.js?v=2.119.2"></script>
   <script defer src="livro/diario.js?v=3"></script>
-  <script defer src="livro/livro.js?v=5"></script>
+  <script defer src="livro/livro.js?v=6"></script>
 </head>
 <body>
   <div class="luz" aria-hidden="true"></div>
@@ -19,13 +19,40 @@
   <header class="barra" id="barra" hidden>
     <button type="button" id="b-sumario" title="Ir para o sumário">Sumário</button>
     <span class="ao-vivo" id="ao-vivo" title="Conectado: mudanças na lore aparecem na hora" hidden>Ao vivo</span>
-    <button type="button" id="b-acompanhar" aria-pressed="false" title="Ir sozinho até o trecho que acabou de ser escrito">Acompanhar: não</button>
-    <button type="button" id="b-tinta" title="Velocidade em que a tinta aparece">Tinta: normal</button>
-    <button type="button" id="b-som" aria-pressed="true" title="Som das páginas">Som ligado</button>
-    <a href="jogo.html" class="b-jogo">Jogar o prólogo ↗</a>
+    <button type="button" id="b-ajustes" aria-expanded="false" aria-controls="ajustes" title="Ajustes de leitura">Aa <span class="sr-only">Ajustes de leitura</span></button>
     <a href="escrever.html" class="b-escrever" title="Escrever a lore">Escrever</a>
     <button type="button" id="b-fechar" title="Fechar o livro">Fechar</button>
   </header>
+
+  <section class="ajustes" id="ajustes" aria-label="Ajustes de leitura" hidden>
+    <div class="aj-linha">
+      <span>Tamanho da letra</span>
+      <div class="aj-grupo">
+        <button type="button" id="aj-menos" aria-label="Diminuir a letra">A−</button>
+        <output id="aj-tam" aria-live="polite">100%</output>
+        <button type="button" id="aj-mais" aria-label="Aumentar a letra">A+</button>
+      </div>
+    </div>
+    <div class="aj-linha">
+      <span>Modo de leitura</span>
+      <div class="aj-grupo" role="radiogroup" aria-label="Modo de leitura">
+        <button type="button" role="radio" data-modo="livro" aria-checked="true">Livro</button>
+        <button type="button" role="radio" data-modo="rolagem" aria-checked="false">Rolagem</button>
+      </div>
+    </div>
+    <div class="aj-linha">
+      <span>Tinta aparecendo</span>
+      <div class="aj-grupo" role="radiogroup" aria-label="Velocidade da tinta" id="aj-tinta"></div>
+    </div>
+    <div class="aj-linha">
+      <span>Som das páginas</span>
+      <button type="button" id="b-som" class="aj-chave" role="switch" aria-checked="true">Ligado</button>
+    </div>
+    <div class="aj-linha">
+      <span>Seguir quem está escrevendo</span>
+      <button type="button" id="b-acompanhar" class="aj-chave" role="switch" aria-checked="false">Não</button>
+    </div>
+  </section>
 
   <main class="cena" id="cena">
     <h1 class="sr-only">O Marcado pela Penitência — a história de Lourenzzo</h1>
@@ -135,6 +162,13 @@
     <p class="dica-leitura" id="dica" hidden>Toque na página para terminar de escrever · setas para virar</p>
   </main>
 
+  <div class="rolo" id="rolo" aria-label="Livro em rolagem" hidden></div>
+
+  <div class="progresso" id="progresso" hidden>
+    <span id="prog-texto"></span>
+    <span class="prog-barra" aria-hidden="true"><i id="prog-i"></i></span>
+  </div>
+
   <div class="cartao" id="cartao" role="dialog" aria-modal="false" aria-labelledby="cartao-titulo" hidden>
     <button type="button" class="cartao-x" id="cartao-x" aria-label="Fechar">×</button>
     <img id="cartao-img" class="cartao-img" alt="" hidden>
@@ -151,7 +185,6 @@
   </div>
 
   <div class="medidor" id="medidor" aria-hidden="true"></div>
-  <p class="credito" id="credito" hidden>Arte do Padre Quinn: fanart usada com permissão do artista.</p>
   <noscript><p class="sem-js">Este livro precisa de JavaScript para ser folheado.</p></noscript>
 </body>
 </html>

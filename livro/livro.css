@@ -55,7 +55,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
   backdrop-filter: blur(4px);
 }
 .barra button:hover, .barra a:hover { border-color: #d6ad62; color: #fff1cf; }
-.barra .b-jogo { color: #f3d58f; border-color: #a77c3a; }
 @keyframes surgir { from { opacity: 0; transform: translate(-50%,-8px); } }
 
 /* ---------- Cena e livro ---------- */
@@ -265,8 +264,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
 .sumario li .rom { font: 600 calc(var(--fs) * .78) "Cinzel", serif; color: var(--rubrica); min-width: 2.4em; letter-spacing: .08em; }
 .sumario li .pont { flex: 1; border-bottom: 1px dotted #6d4a3399; transform: translateY(-.3em); }
 .sumario li button:hover, .sumario li a:hover { color: var(--rubrica); }
-.sumario .jogo-item { margin-top: .6em; padding-top: .9em; border-top: 1px solid #6d4a3344; }
-.sumario .jogo-item a span:first-of-type { font-style: italic; }
 .branca .centro svg { width: 20%; color: #6d4a3366; }
 .fim .continua { font: italic calc(var(--fs) * 1.5) "IM Fell English", serif; color: var(--tinta); margin: .2em 0 1em; }
 .fim p.conv { font-size: calc(var(--fs) * .98); line-height: 1.5; max-width: 30ch; color: #3a2418; }
@@ -380,3 +377,66 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
 .texto .sub { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
 .texto .risco { text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .texto .sub.risco { text-decoration: underline line-through; }
+
+/* ---------- Ajustes de leitura ---------- */
+#b-ajustes { font: 600 14px "EB Garamond", serif; letter-spacing: 0; text-transform: none; min-width: 40px; }
+#b-ajustes[aria-expanded="true"] { border-color: #d6ad62; color: #fff1cf; }
+.ajustes {
+  position: fixed; z-index: 35; top: 52px; left: 50%; transform: translateX(-50%); width: min(380px, calc(100vw - 16px));
+  display: grid; gap: 2px; padding: 12px 14px; color: #2b1a12;
+  background: url("pergaminho.jpg") center / 600px, #efe2c3; border: 1px solid #8a6a3a; box-shadow: 0 16px 40px #000c;
+  animation: surgir-aviso .2s ease-out;
+}
+.aj-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; border-bottom: 1px solid #8a6a3a33; }
+.aj-linha:last-child { border: 0; }
+.aj-linha > span { font: 16px "EB Garamond", serif; color: #3a2418; }
+.aj-grupo { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
+.aj-grupo button, .aj-chave {
+  border: 1px solid #8a6a3a; background: #f6eedb; color: #4b3021; padding: 5px 9px; border-radius: 2px;
+  font: 600 10px "Cinzel", serif; letter-spacing: .08em; text-transform: uppercase;
+}
+.aj-grupo button[aria-checked="true"], .aj-chave[aria-checked="true"] { background: #7a1b14; border-color: #7a1b14; color: #f6e7c4; }
+.aj-grupo button:disabled { opacity: .35; }
+#aj-menos, #aj-mais { font: 600 15px "EB Garamond", serif; letter-spacing: 0; text-transform: none; min-width: 38px; }
+#aj-tam { min-width: 46px; text-align: center; font: 600 12px "Cinzel", serif; color: #7a1b14; }
+
+/* ---------- Progresso ---------- */
+.progresso {
+  position: fixed; z-index: 20; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(560px, calc(100vw - 120px));
+  display: grid; gap: 5px; text-align: center; pointer-events: none;
+}
+#prog-texto { font: italic 14px "IM Fell English", serif; color: #cdb48acc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prog-barra { height: 2px; background: #cdb48a26; border-radius: 2px; overflow: hidden; }
+.prog-barra i { display: block; height: 100%; width: 0; background: #c9a14f; transition: width .4s ease; }
+.dica-leitura { bottom: 46px; }
+
+/* ---------- Modo rolagem ---------- */
+.rolo {
+  position: fixed; inset: 52px 0 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 12px;
+  padding: 14px 0 120px; display: flex; flex-direction: column; align-items: center; gap: 22px;
+  animation: surgir-rolo .5s ease-out;
+}
+@keyframes surgir-rolo { from { opacity: 0; transform: translateY(16px); } }
+.rolo .pagina.rolo-pag {
+  position: relative; left: auto; top: auto; flex: none; border-radius: 3px;
+  box-shadow: 0 1px 0 #d9c495, 0 2px 0 #b8a072, 0 3px 0 #d9c495, 0 18px 40px -8px #000c;
+  --sombra-lombada: linear-gradient(90deg, #3a221024 0%, #0000 6%, #0000 94%, #3a221024 100%);
+}
+.rolo .pagina.rolo-pag:empty { background-image: none; background-color: #e3d3b0; }
+.rolo ~ .progresso, body:has(.rolo:not([hidden])) .progresso { bottom: 0; width: 100%; padding: 8px 12px 10px; background: linear-gradient(transparent, #0b0605ee 40%); }
+
+/* colunas estreitas: sem justificar */
+.estreita .texto { text-align: left; }
+
+@media (max-width: 760px) {
+  .ajustes { top: 76px; }
+  .progresso { width: calc(100vw - 100px); bottom: 14px; }
+  #prog-texto { font-size: 12.5px; }
+  .rolo { inset: 76px 0 0; gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .rolo, .ajustes { animation: none; } }
+.aviso button { white-space: nowrap; }
+@media (max-width: 760px) {
+  .aviso { bottom: 52px; width: calc(100vw - 16px); font-size: 15px; padding: 8px 8px 8px 12px; }
+  #aviso-texto { flex: 1; line-height: 1.2; }
+}
