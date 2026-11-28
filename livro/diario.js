@@ -29,7 +29,7 @@
 
   let canvas;
   function medidor() { return (canvas ??= document.createElement("canvas")).getContext("2d"); }
-  function fonte(tam, negrito) { return `${negrito ? 700 : 400} ${tam}px ${FONTE}, "Segoe Print", cursive`; }
+  function fonte(tam, negrito, italico) { return `${italico ? "italic " : ""}${negrito ? 700 : 400} ${tam}px ${FONTE}, "Segoe Print", cursive`; }
 
   /* item com valores seguros */
   function normalizar(it, i = 0) {
@@ -94,34 +94,51 @@
     return trechos.filter(([a, z]) => z - a >= minimo);
   }
 
-  /* texto -> parágrafos de palavras com estilo */
+  /* texto -> palavras com estilo.
+     Marcações só valem em pares (abre e fecha), então um * ou _ solto continua sendo texto. */
+  const MARCAS = [
+    ["**", "\u0001", "\u0002"], ["__", "\u0003", "\u0004"], ["~~", "\u0005", "\u0006"], ["*", "\u000e", "\u000f"],
+  ];
+  const ESTILO = { "\u0001": "neg", "\u0002": "neg", "\u0003": "sub", "\u0004": "sub", "\u0005": "risco", "\u0006": "risco", "\u000e": "ital", "\u000f": "ital" };
+  function marcar(texto) {
+    let t = String(texto);
+    for (const [m, abre, fecha] of MARCAS) {
+      const q = m.replace(/[*~_]/g, "\\$&");
+      const re = new RegExp(`(^|[^\\S\\n]|[(\\[“"'—–-])${q}(?=[^\\s*~_])([^\\n]*?[^\\s*~_])${q}(?=$|[\\s.,;:!?…)\\]”"'—–-])`, "g");
+      let antes;
+      do { antes = t; t = t.replace(re, (_, pre, miolo) => pre + abre + miolo + fecha); } while (t !== antes);
+    }
+    return t;
+  }
   function palavras(texto) {
     const out = [];
-    let risco = false, sub = false, neg = false, link = null;
-    const re = /(\[\[|\]\]|~~|__|\*\*|\s+|[^\s\[\]~_*]+|[\[\]~_*])/g;
-    let atual = null;
-    const fechar = () => { if (atual) { out.push(atual); atual = null; } };
-    const partes = String(texto).match(re) || [];
+    const est = { neg: false, sub: false, risco: false, ital: false };
+    let atual = null, link = null;
+    const novo = () => ({ t: "", ...est, link });
+    const fechar = () => { if (atual && atual.t) out.push(atual); atual = null; };
+    const partes = marcar(texto).match(/(\[\[|\]\]|[\u0001-\u0006\u000e\u000f]|\s+|[^\s\[\]\u0001-\u0006\u000e\u000f]+|[\[\]])/g) || [];
     for (let i = 0; i < partes.length; i++) {
       const p = partes[i];
-      if (/^\s+$/.test(p)) { fechar(); continue; }
-      if (p === "~~") { risco = !risco; continue; }
-      if (p === "__") { sub = !sub; continue; }
-      if (p === "**") { neg = !neg; continue; }
+      if (/^\s+$/.test(p)) { fechar(); if (out.length) out[out.length - 1].colado = false; continue; }
+      if (ESTILO[p]) {
+        // a marcação muda o estilo das próximas letras, mesmo no meio da palavra
+        if (atual && atual.t) { out.push({ ...atual, colado: true }); atual = null; }
+        est[ESTILO[p]] = "\u0001\u0003\u0005\u000e".includes(p);
+        continue;
+      }
       if (p === "[[") {
-        // [[texto|Título]]
         let j = i + 1, dentro = "";
         while (j < partes.length && partes[j] !== "]]") dentro += partes[j++];
-        if (j < partes.length) {
-          const [vis, alvo] = dentro.split("|");
+        if (j < partes.length && dentro.trim()) {
+          fechar();
+          const limpo = dentro.replace(/[\u0001-\u0006\u000e\u000f]/g, "");
+          const [vis, alvo] = limpo.split("|");
           link = (alvo || vis).trim();
-          for (const w of vis.trim().split(/\s+/).filter(Boolean)) out.push({ t: w, risco, sub, neg, link });
+          for (const w of vis.trim().split(/\s+/).filter(Boolean)) out.push({ t: w, ...est, link });
           link = null; i = j; continue;
         }
-        if (!atual) atual = { t: "", risco, sub, neg, link };
-        atual.t += p; continue;
       }
-      if (!atual) atual = { t: "", risco, sub, neg, link };
+      if (!atual) atual = novo();
       atual.t += p;
     }
     fechar();
@@ -150,7 +167,7 @@
     const pagina = n => (paginas[n] ??= { linhas: [], itens: itens.filter(it => it.pag === n), obs: itens.filter(it => it.pag === n).map(it => obstaculo(it, W, H, folga)) });
     let p = 0, y = 0;
     pagina(0);
-    const largura = (w, tam) => { ctx.font = fonte(tam, w.neg); return ctx.measureText(w.t).width; };
+    const largura = (w, tam) => { ctx.font = fonte(tam, w.neg, w.ital); return ctx.measureText(w.t).width; };
 
     for (const b of blocosDe(entrada)) {
       if (b.estilo === "espaco") { y += fs * .7; continue; }
@@ -172,7 +189,7 @@
           let x = a;
           while (i < b.palavras.length) {
             const w = b.palavras[i], lw = largura(w, tam);
-            const precisa = segmento.length ? espaco + lw : lw;
+            const precisa = segmento.length && !segmento[segmento.length - 1].colado ? espaco + lw : lw;
             if (x + precisa > z && segmento.length) break;
             if (x + precisa > z && !segmento.length && z - a < W * .5) break; // trecho curto: tenta o próximo
             segmento.push(w); x += precisa; i++;
@@ -193,20 +210,22 @@
   }
 
   /* agrupa palavras vizinhas com o mesmo estilo, para o sublinhado e o risco seguirem pelos espaços */
+  /* agrupa palavras vizinhas com o mesmo estilo, para o sublinhado e o risco seguirem pelos espaços */
   function htmlPalavras(lista) {
     let h = "", link = null, cls = null;
     const fecharCls = () => { if (cls) h += "</span>"; cls = null; };
     const fecharLink = () => { fecharCls(); if (link) h += "</span>"; link = null; };
     lista.forEach((w, k) => {
+      const sep = k && !lista[k - 1].colado ? " " : "";
       const l = w.link || null;
-      const c = [w.risco && "risco", w.sub && "sub", w.neg && "neg"].filter(Boolean).join(" ") || null;
+      const c = [w.risco && "risco", w.sub && "sub", w.neg && "neg", w.ital && "ital"].filter(Boolean).join(" ") || null;
       if (l !== link) {
         fecharLink();
-        if (k) h += " ";
+        h += sep;
         if (l) h += `<span class="kw" data-anotacao="${esc(l)}" role="button" tabindex="0">`;
         link = l;
-      } else if (c !== cls) { fecharCls(); if (k) h += " "; }
-      else if (k) h += " ";
+      } else if (c !== cls) { fecharCls(); h += sep; }
+      else h += sep;
       if (c !== cls) { if (c) h += `<span class="${c}">`; cls = c; }
       h += esc(w.t);
     });

@@ -328,3 +328,39 @@ $("ligar-sel").addEventListener("change", () => {
   t.focus();
   contar(); agendar();
 });
+
+/* ---------- Negrito, itálico, sublinhado, riscado ---------- */
+function formatar(area, marca) {
+  const a = area.selectionStart, b = area.selectionEnd, v = area.value;
+  let sel = v.slice(a, b);
+  // não leva espaços das pontas para dentro da marcação
+  const ini = sel.match(/^\s*/)[0], fim = sel.match(/\s*$/)[0];
+  sel = sel.slice(ini.length, sel.length - fim.length);
+  const p0 = a + ini.length, p1 = b - fim.length;
+  const antes = v.slice(Math.max(0, p0 - marca.length), p0);
+  const depois = v.slice(p1, p1 + marca.length);
+  const vizinhoAsterisco = marca === "*" && (v[p0 - 2] === "*" || v[p1 + 1] === "*");
+  if (sel && antes === marca && depois === marca && !vizinhoAsterisco) {
+    // já estava marcado: desfaz
+    area.setRangeText(sel, p0 - marca.length, p1 + marca.length, "select");
+  } else if (sel) {
+    area.setRangeText(ini + marca + sel + marca + fim, a, b);
+    area.setSelectionRange(p0 + marca.length, p0 + marca.length + sel.length);
+  } else {
+    area.setRangeText(marca + marca, a, b);
+    area.setSelectionRange(a + marca.length, a + marca.length);
+  }
+  area.focus();
+  area.dispatchEvent(new Event("input", { bubbles: true }));
+}
+document.querySelectorAll("[data-fmt]").forEach(b => {
+  b.addEventListener("mousedown", e => e.preventDefault()); // mantém a seleção no texto
+  b.addEventListener("click", () => formatar($(b.dataset.alvo), b.dataset.fmt));
+});
+for (const id of ["texto", "d-texto"]) {
+  $(id)?.addEventListener("keydown", e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const marca = { b: "**", i: "*", u: "__" }[e.key.toLowerCase()];
+    if (marca) { e.preventDefault(); formatar(e.target, marca); }
+  });
+}

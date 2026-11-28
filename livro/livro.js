@@ -615,7 +615,7 @@ function abrirCartao(span) {
   if (img) $("cartao-img").src = img.url;
   $("cartao-tipo").textContent = a ? (Diario.TIPOS[a.tipo] || "Anotação") + (a.subtitulo ? " · " + a.subtitulo : "") : "Anotação";
   $("cartao-titulo").textContent = a ? a.titulo || "Sem título" : nome;
-  const limpo = a ? String(a.texto || "").replace(/\[\[([^\]|]+)(\|[^\]]*)?\]\]/g, "$1").replace(/~~|__|\*\*|^#\s*/gm, "").replace(/\s+/g, " ").trim() : "";
+  const limpo = a ? String(a.texto || "").replace(/\[\[([^\]|]+)(\|[^\]]*)?\]\]/g, "$1").replace(/~~|__|\*|^#\s*/gm, "").replace(/\s+/g, " ").trim() : "";
   $("cartao-texto").textContent = a ? (limpo.length > 220 ? limpo.slice(0, 220).replace(/\s+\S*$/, "") + "…" : limpo || "Ainda sem texto.") : "Lourenzzo ainda não escreveu sobre isso.";
   $("cartao-ir").hidden = !a;
   $("cartao").dataset.alvo = a ? paginas.findIndex(p => p.ancora === `a${a.id}-0`) : -1;

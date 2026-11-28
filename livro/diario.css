@@ -15,6 +15,7 @@
 .dl .risco { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--tinta-mao); opacity: .75; }
 .dl .sub { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
 .dl .neg { font-weight: 700; }
+.dl .ital { font-style: italic; }
 .dl .kw { color: #8e1f17; border-bottom: 1.5px dashed #8e1f1799; cursor: pointer; }
 .dl .kw::after { content: "✠"; font-size: .5em; vertical-align: .8em; margin-left: .1em; }
 

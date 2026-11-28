@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#120b0a">
   <meta name="robots" content="noindex">
   <title>Escrivaninha · O Marcado pela Penitência</title>
-  <link rel="stylesheet" href="livro/escrever.css?v=3">
-  <link rel="stylesheet" href="livro/diario.css?v=2">
+  <link rel="stylesheet" href="livro/escrever.css?v=4">
+  <link rel="stylesheet" href="livro/diario.css?v=3">
   <script defer src="livro/supabase.js?v=2.119.2"></script>
-  <script defer src="livro/diario.js?v=2"></script>
-  <script defer src="livro/escrever.js?v=2"></script>
+  <script defer src="livro/diario.js?v=3"></script>
+  <script defer src="livro/escrever.js?v=3"></script>
   <script defer src="livro/escrever-diario.js?v=2"></script>
   <script defer src="livro/escrever-capa.js?v=1"></script>
 </head>
@@ -72,11 +72,17 @@
         <input id="titulo" class="titulo" type="text" maxlength="200" placeholder="Título do capítulo">
         <div class="ferramentas">
           <button type="button" id="fala" title="Inserir travessão de fala">— Fala</button>
+          <span class="formatos" role="group" aria-label="Formatação">
+            <button type="button" data-alvo="texto" data-fmt="**" title="Negrito (Ctrl+B)"><b>N</b></button>
+            <button type="button" data-alvo="texto" data-fmt="*" title="Itálico (Ctrl+I)"><i>I</i></button>
+            <button type="button" data-alvo="texto" data-fmt="__" title="Sublinhado (Ctrl+U)"><u>S</u></button>
+            <button type="button" data-alvo="texto" data-fmt="~~" title="Riscado"><s>R</s></button>
+          </span>
           <span class="ligar">
             <label class="sr-only" for="ligar-sel">Ligar o trecho selecionado a uma anotação</label>
             <select id="ligar-sel"><option value="">✠ Ligar a uma anotação…</option></select>
           </span>
-          <span class="dica">Cada linha vira um parágrafo. Selecione palavras e escolha uma anotação para ligá-las.</span>
+          <span class="dica">Cada linha vira um parágrafo. Selecione palavras para dar ênfase ou ligá-las a uma anotação.</span>
           <span class="contagem" id="contagem"></span>
         </div>
         <label class="sr-only" for="texto">Texto do capítulo</label>
@@ -142,14 +148,20 @@
             <label>Tipo<select id="d-tipo"></select></label>
             <label>Data ou sessão<input id="d-sub" type="text" maxlength="200" placeholder="Ex.: Sessão 4 · 27/11"></label>
           </div>
-          <label for="d-texto">Texto (à mão)</label>
+          <div class="d-rot-texto"><label for="d-texto">Texto (à mão)</label>
+          <span class="formatos" role="group" aria-label="Formatação">
+            <button type="button" data-alvo="d-texto" data-fmt="**" title="Negrito (Ctrl+B)"><b>N</b></button>
+            <button type="button" data-alvo="d-texto" data-fmt="*" title="Itálico (Ctrl+I)"><i>I</i></button>
+            <button type="button" data-alvo="d-texto" data-fmt="__" title="Sublinhado (Ctrl+U)"><u>S</u></button>
+            <button type="button" data-alvo="d-texto" data-fmt="~~" title="Riscado"><s>R</s></button>
+          </span></div>
           <textarea id="d-texto" spellcheck="true" placeholder="O que Lourenzzo escreveu…"></textarea>
           <details class="ajuda">
             <summary>Como escrever</summary>
             <ul>
               <li>Cada linha vira um parágrafo. Uma linha vazia dá um respiro.</li>
               <li><code># Título</code> no começo da linha: um subtítulo à mão.</li>
-              <li><code>__sublinhado__</code>, <code>~~riscado~~</code>, <code>**forte**</code>.</li>
+              <li><code>**negrito**</code>, <code>*itálico*</code>, <code>__sublinhado__</code>, <code>~~riscado~~</code> (ou os botões N, I, S, R).</li>
               <li><code>[[Nome]]</code> ou <code>[[texto|Nome da anotação]]</code>: liga a outra anotação.</li>
             </ul>
           </details>

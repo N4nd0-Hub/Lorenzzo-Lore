@@ -1,6 +1,7 @@
 /* Fontes livres (SIL OFL) servidas localmente */
 @font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 400; font-display: swap; src: url("fontes/eb-garamond-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "EB Garamond"; font-style: italic; font-weight: 400; font-display: swap; src: url("fontes/eb-garamond-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 700; font-display: swap; src: url("fontes/eb-garamond-latin-700-normal.woff2") format("woff2"); }
 @font-face { font-family: "EB Garamond"; font-style: normal; font-weight: 500; font-display: swap; src: url("fontes/eb-garamond-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Cinzel"; font-style: normal; font-weight: 400; font-display: swap; src: url("fontes/cinzel-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Cinzel"; font-style: normal; font-weight: 600; font-display: swap; src: url("fontes/cinzel-latin-600-normal.woff2") format("woff2"); }
@@ -372,3 +373,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
 .cartao #cartao-texto { margin: 0 0 10px; font: 20px/1.15 "Caveat", cursive; color: #2c2536; }
 .cartao-x { position: absolute; top: 4px; right: 8px; background: none; border: 0; font-size: 24px; color: #6d4a33; padding: 2px 6px; z-index: 2; }
 .cartao-ir { border: 1px solid #7a1b14; background: linear-gradient(#9b241c, #6e1510); color: #f6e7c4; padding: 6px 12px; font: 600 10.5px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; }
+
+/* ---------- Ênfases no texto ---------- */
+.texto .neg { font-weight: 700; }
+.texto .ital { font-style: italic; }
+.texto .sub { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .16em; }
+.texto .risco { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.texto .sub.risco { text-decoration: underline line-through; }

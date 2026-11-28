@@ -162,3 +162,13 @@ button.principal {
   .folha { padding: 16px 14px; }
   #texto { min-height: 60vh; font-size: 18px; }
 }
+
+/* botões de formatação */
+.formatos { display: inline-flex; gap: 3px; }
+.formatos button {
+  min-width: 30px; height: 30px; padding: 0 6px; border: 1px solid #8a6a3a !important; background: #f3e8cf !important; color: #6e1510 !important;
+  border-radius: 2px; font: 17px "EB Garamond", serif !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+.formatos button:hover { background: #fff6dc !important; }
+.d-rot-texto { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.d-rot-texto label { font: 600 10px "Cinzel", serif; letter-spacing: .14em; text-transform: uppercase; color: #6d4a33; }
