@@ -1,7 +1,7 @@
 "use strict";
 
 /* ============================================================
-   O Marcado pela Penitência · livro interativo da lore de Lourenzzo
+   Até o Mar Nos Encontrar · livro interativo da lore de Lourenzzo
 
    Os capítulos ficam no Supabase e são escritos em escrever.html.
    Quem estiver com o livro aberto vê as mudanças na hora.
@@ -12,8 +12,8 @@ const SUPABASE_URL = "https://spjzctkcuccnmpmevdfk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_QCCzRhL4Xd8inW7l4Z1alw_iRODSWvE";
 const RESERVA = ["capitulos/01-o-encontro.txt"];
 const PADRAO = {
-  capa_l1: "O Marcado", capa_l2: "pela", capa_l3: "Penitência", capa_nome: "Lourenzzo",
-  rosto_sobre: "A história de", rosto_l1: "O Marcado", rosto_rubro: "pela", rosto_l2: "Penitência",
+  capa_l1: "Até o Mar", capa_l2: "nos", capa_l3: "Encontrar", capa_nome: "Lourenzzo",
+  rosto_sobre: "A história de", rosto_l1: "Até o Mar", rosto_rubro: "nos", rosto_l2: "Encontrar",
   rosto_sub: "Crônica de Lourenzzo, órfão do mar,\ne do homem que o encontrou entre os escombros",
   rosto_pe: "Ordem da Santa Vigília",
   epigrafe: "O mar acolhe toda criatura nascida sob os céus. Confiamos à sua guarda aqueles de quem hoje nos despedimos.",

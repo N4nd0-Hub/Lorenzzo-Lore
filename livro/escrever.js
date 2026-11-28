@@ -244,7 +244,7 @@ $("baixar-um").addEventListener("click", async () => {
 $("baixar-todos").addEventListener("click", async () => {
   await salvarAgora();
   const todo = capitulos.map((c, i) => `CAPÍTULO ${romano(i + 1)} · ${c.titulo}\n\n${c.texto.split(/\n+/).join("\n\n")}`).join("\n\n\n");
-  baixar("o-marcado-pela-penitencia.txt", `O Marcado pela Penitência\n\n\n${todo}\n`);
+  baixar("ate-o-mar-nos-encontrar.txt", `Até o Mar Nos Encontrar\n\n\n${todo}\n`);
 });
 $("form-senha").addEventListener("submit", async e => {
   e.preventDefault();
