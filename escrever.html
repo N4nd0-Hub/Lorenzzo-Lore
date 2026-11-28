@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#120b0a">
   <meta name="robots" content="noindex">
   <title>Escrivaninha · O Marcado pela Penitência</title>
-  <link rel="stylesheet" href="livro/escrever.css?v=4">
+  <link rel="stylesheet" href="livro/escrever.css?v=5">
   <link rel="stylesheet" href="livro/diario.css?v=3">
   <script defer src="livro/supabase.js?v=2.119.2"></script>
   <script defer src="livro/diario.js?v=3"></script>
   <script defer src="livro/escrever.js?v=3"></script>
-  <script defer src="livro/escrever-diario.js?v=2"></script>
+  <script defer src="livro/escrever-diario.js?v=3"></script>
   <script defer src="livro/escrever-capa.js?v=1"></script>
 </head>
 <body>
@@ -105,63 +105,78 @@
 
       <section class="mesa-diario" id="d-mesa" aria-label="Página da anotação">
         <div class="d-barra">
-          <span class="rotulo">Soltar na página:</span>
-          <button type="button" data-novo="foto">📷 Foto</button>
-          <button type="button" data-novo="desenho">✎ Desenho</button>
-          <button type="button" data-novo="recorte">✂ Recorte</button>
-          <button type="button" data-novo="bilhete">▤ Bilhete</button>
-          <button type="button" data-novo="carimbo">◉ Carimbo</button>
+          <span class="rotulo">Colocar na página</span>
+          <div class="d-botoes">
+            <button type="button" data-novo="foto"><span aria-hidden="true">▣</span> Foto</button>
+            <button type="button" data-novo="desenho"><span aria-hidden="true">✎</span> Desenho</button>
+            <button type="button" data-novo="recorte"><span aria-hidden="true">✂</span> Recorte</button>
+            <button type="button" data-novo="bilhete"><span aria-hidden="true">▤</span> Bilhete</button>
+            <button type="button" data-novo="carimbo"><span aria-hidden="true">◉</span> Carimbo</button>
+          </div>
+          <span class="dica">ou arraste uma imagem para a página, ou cole com Ctrl+V</span>
           <input type="file" id="d-arquivo" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
         </div>
+
         <div class="d-palco" id="d-palco">
-          <div class="d-papel" id="d-papel"><div class="editavel" id="d-pagina"></div></div>
+          <div class="d-papel" id="d-papel">
+            <div class="editavel" id="d-pagina"></div>
+
+            <div class="d-flutuante" id="d-item" role="toolbar" aria-label="Opções do item" hidden>
+              <div class="fl-linha">
+                <select id="d-estilo" aria-label="Estilo da imagem" title="Estilo">
+                  <option value="foto">Foto</option><option value="desenho">Desenho</option><option value="recorte">Recorte</option>
+                </select>
+                <span class="fl-tipo" id="d-item-tipo">Bilhete</span>
+                <input id="d-leg" type="text" maxlength="160" placeholder="Legenda (opcional)" aria-label="Legenda">
+                <textarea id="d-txt" rows="2" maxlength="400" aria-label="Texto do item"></textarea>
+              </div>
+              <div class="fl-linha">
+                <span class="fl-cores" id="d-cor" role="radiogroup" aria-label="Cor"></span>
+                <button type="button" id="d-contorno" title="Como o texto contorna o item">◯ Oval</button>
+                <span class="fl-pag">
+                  <button type="button" id="d-pag-menos" title="Mover para a página anterior" aria-label="Mover para a página anterior">‹</button>
+                  <span id="d-pag-rot">pág. 1</span>
+                  <button type="button" id="d-pag-mais" title="Mover para a página seguinte" aria-label="Mover para a página seguinte">›</button>
+                </span>
+                <button type="button" id="d-frente" title="Trazer para a frente dos outros itens">Frente</button>
+                <button type="button" id="d-trocar-img" title="Trocar a imagem">Trocar imagem</button>
+                <button type="button" id="d-remover" class="perigo" title="Remover (Delete)">Remover</button>
+              </div>
+            </div>
+          </div>
+          <div class="d-soltar" id="d-soltar" hidden><span>Solte a imagem para colocá-la aqui</span></div>
+          <p class="d-vazia" id="d-vazia" hidden>Crie uma anotação na lista ao lado para começar.</p>
         </div>
+
         <div class="d-paginas">
-          <button type="button" id="d-pag-ant" aria-label="Página anterior da anotação">‹</button>
+          <button type="button" id="d-pag-ant" aria-label="Ver a página anterior">‹</button>
           <span id="d-pag-num">Página 1 de 1</span>
-          <button type="button" id="d-pag-prox" aria-label="Próxima página da anotação">›</button>
-          <span class="dica">Arraste os itens. A bolinha de cima gira, a do canto muda o tamanho.</span>
+          <button type="button" id="d-pag-prox" aria-label="Ver a próxima página">›</button>
+          <span class="dica">Clique num item para editar. Arraste para mover; a bolinha de cima gira, a do canto muda o tamanho. Setas do teclado ajustam a posição.</span>
         </div>
       </section>
 
       <aside class="d-lado">
-        <section class="d-item" id="d-item" hidden>
-          <p class="rotulo" id="d-item-tipo">Item</p>
-          <label id="d-leg-rot">Legenda<input id="d-leg" type="text" maxlength="160" placeholder="Escrita embaixo da imagem"></label>
-          <label id="d-txt-rot">Texto<textarea id="d-txt" rows="3" maxlength="400"></textarea></label>
-          <div class="d-linha">
-            <label id="d-cor-rot">Cor<select id="d-cor"></select></label>
-            <label>Contorno do texto<select id="d-contorno"><option value="caixa">Retângulo</option><option value="oval">Oval</option></select></label>
-          </div>
-          <label>Tamanho<input id="d-tam" type="range" min="12" max="100" step="1"></label>
-          <label>Inclinação<input id="d-giro" type="range" min="-30" max="30" step="1"></label>
-          <div class="d-linha">
-            <label>Página<select id="d-pag"></select></label>
-            <button type="button" id="d-trocar-img">Trocar imagem</button>
-          </div>
-          <button type="button" id="d-remover" class="perigo">Remover da página</button>
-        </section>
-
         <section class="d-campos" id="d-campos">
-          <label>Título<input id="d-titulo" type="text" maxlength="200" placeholder="Ex.: Mika, a navegadora"></label>
+          <label>Título<input id="d-titulo" type="text" maxlength="200" placeholder="Ex.: Isolde Montenegro"></label>
           <div class="d-linha">
             <label>Tipo<select id="d-tipo"></select></label>
-            <label>Data ou sessão<input id="d-sub" type="text" maxlength="200" placeholder="Ex.: Sessão 4 · 27/11"></label>
+            <label>Data ou sessão<input id="d-sub" type="text" maxlength="200" placeholder="Sessão 4 · 27/11"></label>
           </div>
-          <div class="d-rot-texto"><label for="d-texto">Texto (à mão)</label>
-          <span class="formatos" role="group" aria-label="Formatação">
-            <button type="button" data-alvo="d-texto" data-fmt="**" title="Negrito (Ctrl+B)"><b>N</b></button>
-            <button type="button" data-alvo="d-texto" data-fmt="*" title="Itálico (Ctrl+I)"><i>I</i></button>
-            <button type="button" data-alvo="d-texto" data-fmt="__" title="Sublinhado (Ctrl+U)"><u>S</u></button>
-            <button type="button" data-alvo="d-texto" data-fmt="~~" title="Riscado"><s>R</s></button>
-          </span></div>
+          <div class="d-rot-texto"><label for="d-texto">Texto à mão</label>
+            <span class="formatos" role="group" aria-label="Formatação">
+              <button type="button" data-alvo="d-texto" data-fmt="**" title="Negrito (Ctrl+B)"><b>N</b></button>
+              <button type="button" data-alvo="d-texto" data-fmt="*" title="Itálico (Ctrl+I)"><i>I</i></button>
+              <button type="button" data-alvo="d-texto" data-fmt="__" title="Sublinhado (Ctrl+U)"><u>S</u></button>
+              <button type="button" data-alvo="d-texto" data-fmt="~~" title="Riscado"><s>R</s></button>
+            </span>
+          </div>
           <textarea id="d-texto" spellcheck="true" placeholder="O que Lourenzzo escreveu…"></textarea>
           <details class="ajuda">
-            <summary>Como escrever</summary>
+            <summary>Dicas de escrita</summary>
             <ul>
               <li>Cada linha vira um parágrafo. Uma linha vazia dá um respiro.</li>
               <li><code># Título</code> no começo da linha: um subtítulo à mão.</li>
-              <li><code>**negrito**</code>, <code>*itálico*</code>, <code>__sublinhado__</code>, <code>~~riscado~~</code> (ou os botões N, I, S, R).</li>
               <li><code>[[Nome]]</code> ou <code>[[texto|Nome da anotação]]</code>: liga a outra anotação.</li>
             </ul>
           </details>
