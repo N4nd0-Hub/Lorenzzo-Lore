@@ -166,7 +166,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
   background: url("pergaminho.jpg") center / cover, #e9dcbf; color: #6b1e18;
   border: 1px solid #6b1e18; outline: 6px double #e9dcbf; box-shadow: 0 6px 18px #000000a6;
 }
-.ex-libris svg { width: 38%; }
+.ex-libris svg { width: 28%; }
 .ex-l1 { font: calc(var(--pw) * .06) "UnifrakturMaguntia", serif; filter: none; background: none; color: #6b1e18; }
 .ex-l2 { font: italic calc(var(--pw) * .055) "IM Fell English", serif; color: #2b1a12; border-bottom: 1px solid #6b1e1866; padding: 0 20px 2px; }
 .ex-l3 { font: 600 calc(var(--pw) * .022) "Cinzel", serif; letter-spacing: .2em; text-transform: uppercase; }
@@ -250,7 +250,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
 .rosto h2 { margin: .4em 0 .25em; font: 400 calc(var(--fs) * 2.65)/1.02 "UnifrakturMaguntia", serif; color: var(--tinta); }
 .rosto h2 .rubro { color: var(--rubrica); }
 .rosto .sub { font: italic calc(var(--fs) * 1.1) "IM Fell English", serif; color: #4b3021; margin: .6em 0 1.4em; }
-.rosto svg.emblema { width: 26%; color: var(--rubrica); }
+.rosto svg.emblema { width: 20%; color: var(--rubrica); }
 .rosto .pe { margin-top: 2.2em; font: 600 calc(var(--fs) * .62) "Cinzel", serif; letter-spacing: .3em; color: #6d4a33; text-transform: uppercase; }
 .epigrafe blockquote { margin: 0 8%; font: italic calc(var(--fs) * 1.28)/1.5 "IM Fell English", serif; color: #3a2418; }
 .epigrafe blockquote::before { content: "“"; display: block; font: calc(var(--fs) * 3.4)/.6 "UnifrakturMaguntia", serif; color: var(--rubrica); margin-bottom: .2em; }
@@ -264,7 +264,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
 .sumario li .rom { font: 600 calc(var(--fs) * .78) "Cinzel", serif; color: var(--rubrica); min-width: 2.4em; letter-spacing: .08em; }
 .sumario li .pont { flex: 1; border-bottom: 1px dotted #6d4a3399; transform: translateY(-.3em); }
 .sumario li button:hover, .sumario li a:hover { color: var(--rubrica); }
-.branca .centro svg { width: 20%; color: #6d4a3366; }
+.branca .centro svg { width: 15%; color: #6d4a3366; }
 .fim .continua { font: italic calc(var(--fs) * 1.5) "IM Fell English", serif; color: var(--tinta); margin: .2em 0 1em; }
 .fim p.conv { font-size: calc(var(--fs) * .98); line-height: 1.5; max-width: 30ch; color: #3a2418; }
 .fim .botoes { display: grid; gap: .7em; margin-top: 1.4em; justify-items: center; }
