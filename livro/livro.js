@@ -20,7 +20,7 @@ const PADRAO = {
   epigrafe_autor: "Oração dos sepultamentos",
   diario_titulo: "Anotações de Lourenzzo", diario_sub: "Desenhos, recortes e lembranças da jornada",
   fim_titulo: "A história continua…",
-  fim_texto: "Anos depois do incêndio, numa floresta do West Blue, Padre Quinn colocou um chicote nas mãos do menino.",
+  fim_texto: "",
 };
 
 const VELOCIDADES = [["lenta", 30], ["normal", 14], ["rápida", 5], ["instantânea", 0]];
@@ -184,7 +184,7 @@ function fim() {
   return casca(`<div class="centro">
     ${ORNAMENTO}
     <p class="continua">${esc(D("fim_titulo"))}</p>
-    <p class="conv">${quebras(D("fim_texto"))}</p>
+    ${D("fim_texto").trim() ? `<p class="conv">${quebras(D("fim_texto"))}</p>` : ""}
     <div class="botoes">
       <button class="botao-livro" type="button" data-ir="0">Voltar ao início</button>
     </div>
