@@ -440,3 +440,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
   .aviso { bottom: 52px; width: calc(100vw - 16px); font-size: 15px; padding: 8px 8px 8px 12px; }
   #aviso-texto { flex: 1; line-height: 1.2; }
 }
+
+/* ---------- Impressão / PDF ---------- */
+@page { size: 148mm 210mm; margin: 0; }
+.impressao, .impressao body { background: #fff; overflow: visible; height: auto; }
+.impressao * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.impressao-folhas .pagina {
+  position: relative; left: 0; top: 0; border-radius: 0; box-shadow: none;
+  break-after: page; page-break-after: always; break-inside: avoid;
+}
+.impressao-folhas .pagina:last-child { break-after: auto; page-break-after: auto; }
+.impressao-folhas .capa-imp, .impressao-folhas .contracapa { background: #3a100d; }
+.impressao-folhas .capa-frente { position: absolute; inset: 0; border-radius: 0; box-shadow: inset 0 0 22px #000000a6; }
+.impressao-folhas .capa-dica { display: none; }
+.impressao-folhas .contra-emblema { position: absolute; left: 50%; top: 50%; width: 16%; transform: translate(-50%, -50%); color: #c9a14f; opacity: .85; }
+.impressao-folhas .contra-emblema svg { width: 100%; display: block; }
+.impressao-folhas .guarda-pag .ex-libris { display: grid; justify-items: center; }
+.impressao-folhas .miolo { padding: calc(var(--ph) * .062) calc(var(--pw) * .1) calc(var(--ph) * .055); }
+.impressao-folhas .esq .miolo { padding-right: calc(var(--pw) * .115); }
+.impressao-folhas .dir .miolo { padding-left: calc(var(--pw) * .115); }
+.impressao-folhas .indice a { width: 100%; display: flex; align-items: baseline; gap: .5em; padding: 1px 0; color: var(--tinta); text-decoration: none; font: calc(var(--fs) * 1.15) "Caveat", cursive; }
+.impressao-folhas .indice a small { font: italic calc(var(--fs) * .8) "EB Garamond", serif; color: #6d4a33; white-space: nowrap; }
+.impressao-folhas .indice .pont { flex: 1; border-bottom: 1px dotted #6d4a3399; transform: translateY(-.3em); }
+.impressao-folhas .texto .kw::after { content: none; }

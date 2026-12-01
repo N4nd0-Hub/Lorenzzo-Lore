@@ -910,7 +910,60 @@ function ligarEventos() {
   });
 }
 
+/* ---------------- Impressão / PDF (?imprimir) ----------------
+   Monta o livro inteiro em páginas A5, uma embaixo da outra, prontas para virar PDF. */
+const IMPRIMIR = new URLSearchParams(location.search).has("imprimir");
+function montarImpressao() {
+  const q = new URLSearchParams(location.search);
+  const pw = 559.4, ph = 793.7;                        // A5 (148 × 210 mm) a 96 dpi
+  const fs = parseFloat(q.get("letra")) || 13.4;        // ~10 pt
+  rolando = false; unica = false;
+  raiz.classList.add("impressao"); raiz.classList.remove("estreita");
+  raiz.style.setProperty("--pw", pw + "px");
+  raiz.style.setProperty("--ph", ph + "px");
+  raiz.style.setProperty("--fs", fs + "px");
+  paginar();
+  const capa = document.querySelector(".capa-frente").innerHTML;
+  const guarda = document.querySelector(".capa .guarda").innerHTML;
+  const partes = [
+    `<section class="pagina capa-imp"><span class="face capa-frente">${capa}</span></section>`,
+    `<section class="pagina esq guarda-pag">${guarda}</section>`,
+  ];
+  paginas.forEach((p, i) => {
+    const lado = i % 2 === 0 ? "dir" : "esq";
+    partes.push(`<section class="pagina ${lado}" id="pg-${i}">${p.render(String(i + 1), lado)}</section>`);
+  });
+  if (paginas.length % 2 === 0) partes.push(`<section class="pagina dir">${casca("", {})}</section>`);
+  partes.push(`<section class="pagina contracapa"><span class="face capa-frente"><span class="contra-emblema">${EMBLEMA}</span></span></section>`);
+  const alvo = document.createElement("main");
+  alvo.className = "impressao-folhas";
+  alvo.innerHTML = partes.join("");
+  // sumário e índice viram links clicáveis no PDF
+  alvo.querySelectorAll("button[data-ir]").forEach(b => {
+    const a = document.createElement("a");
+    a.href = "#pg-" + b.dataset.ir; a.innerHTML = b.innerHTML; b.replaceWith(a);
+  });
+  alvo.querySelectorAll(".fim .botoes").forEach(b => b.remove());
+  document.body.replaceChildren(alvo);
+  document.title = [D("capa_l1"), D("capa_l2"), D("capa_l3")].filter(Boolean).join(" ") + " — " + D("capa_nome");
+}
+
 async function iniciar() {
+  if (IMPRIMIR) {
+    try { await Promise.all(["400 18px 'EB Garamond'", "italic 18px 'EB Garamond'", "700 18px 'EB Garamond'", "400 18px UnifrakturMaguntia", "600 12px Cinzel", "italic 18px 'IM Fell English'", "400 18px Caveat"].map(f => document.fonts.load(f))); } catch {}
+    await window.Diario?.carregarFonte?.();
+    if (window.supabase) banco = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
+    await carregarCapitulos();
+    montarImpressao();
+    const imgs = [...document.images];
+    imgs.forEach(im => { im.loading = "eager"; im.decoding = "sync"; });
+    await Promise.race([
+      Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))),
+      new Promise(r => setTimeout(r, 30000)),
+    ]);
+    document.documentElement.dataset.pronto = "1";
+    return;
+  }
   rotularBotoes();
   medidas = medir();
   ligarEventos();
