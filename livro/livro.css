@@ -441,6 +441,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #e8c47a; outline-offs
   #aviso-texto { flex: 1; line-height: 1.2; }
 }
 
+.texto.apertada { line-height: 1.4; }
+.texto.apertada p { margin-bottom: 0; }
+
 /* ---------- Impressão / PDF ---------- */
 @page { size: 148mm 210mm; margin: 0; }
 .impressao, .impressao body { background: #fff; overflow: visible; height: auto; }

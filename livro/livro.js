@@ -241,9 +241,20 @@ function paginar() {
         } else if (!usou) { html += htmlPar(p, de, de + 1); de++; }
         break;
       }
+      // se o resto do capítulo é pouco, aperta um pouco as linhas desta página
+      // para não deixar uma ou duas linhas sozinhas numa página nova
+      let aperto = "";
+      if (par < total) {
+        let resto = htmlPar(cap.pars[par], de, cap.pars[par].tokens.length);
+        for (let j = par + 1; j < total; j++) resto += htmlPar(cap.pars[j], 0, cap.pars[j].tokens.length);
+        texto.classList.add("apertada");
+        texto.innerHTML = html + resto;
+        if (cabe(texto)) { html = texto.innerHTML; par = total; de = 0; aperto = " apertada"; }
+        texto.classList.remove("apertada");
+      }
       const corpo = html;
       const titulo = cap.titulo;
-      lista.push({ ancora, cap: cap.id, par: inicioPar, render: (num, lado) => casca(`<div class="texto">${corpo}</div>`, { cabeca: lado === "esq" ? esc(cabecaLivro()) : esc(titulo), numero: num }) });
+      lista.push({ ancora, cap: cap.id, par: inicioPar, render: (num, lado) => casca(`<div class="texto${aperto}">${corpo}</div>`, { cabeca: lado === "esq" ? esc(cabecaLivro()) : esc(titulo), numero: num }) });
       primeira = false;
     }
   }
