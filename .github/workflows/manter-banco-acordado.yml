@@ -1,0 +1,16 @@
+# O Supabase grátis pausa o banco depois de 7 dias sem uso.
+# Esta tarefa lê os capítulos a cada 3 dias para ele continuar acordado.
+name: Manter o banco acordado
+on:
+  schedule:
+    - cron: "17 11 */3 * *"
+  workflow_dispatch:
+jobs:
+  cutucar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ler o banco
+        run: |
+          curl -sf -m 30 "https://spjzctkcuccnmpmevdfk.supabase.co/rest/v1/capitulos?select=id&limit=1" \
+            -H "apikey: sb_publishable_QCCzRhL4Xd8inW7l4Z1alw_iRODSWvE" \
+            -H "Authorization: Bearer sb_publishable_QCCzRhL4Xd8inW7l4Z1alw_iRODSWvE"
