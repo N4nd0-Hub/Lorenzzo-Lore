@@ -287,7 +287,7 @@ function paginarDiario(lista, sonda, cabe) {
   while (ini < linhasIndice.length) {
     let fimI = ini + 1;
     for (let t = linhasIndice.length; t > ini; t--) {
-      sonda.innerHTML = casca(`<div class="texto">${htmlIndice(ini, t).replace(/data-ir="-1"/g, "")}</div>`, { cabeca: "x", numero: "0" });
+      sonda.innerHTML = casca(`<div class="texto">${htmlIndice(ini, t).replace(/data-ir="-1"/g, "")}</div>`, { cabeca: "x", numero: "0", classe: "sumario indice-pag" });
       if (cabe(sonda.querySelector(".texto"))) { fimI = t; break; }
     }
     const a0 = ini, b0 = fimI;
